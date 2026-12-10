@@ -3,12 +3,14 @@
 Open `index.html` in a browser, or host the folder on GitHub Pages (https) so the app can be installed.
 
 ## Logo
-Replace `logo.png` with the analysis logo (same name, PNG). It appears above the login box. Until then the logo area stays empty.
+The DAR Group logo is built into index.html and appears at the top of the login screen. logo.png is also included as a separate copy.
 
 ## Install App
 On the login screen, the **Install App** button appears when the browser allows installing (Chrome/Edge on Android, or desktop Chrome). On iPhone use Share > Add to Home Screen.
 
 ## Login
+- After 5 wrong passwords an ID is locked for 48 hours. Admin reset unlocks it at once.
+- Admin can Block / Activate or Delete any user ID (the admin ID is protected).
 - Admin ID: `1000` (the password is set in the file; change it after login from Change Password).
 - Admin can create user IDs (ID + name + password) and reset passwords from the Admin panel.
 
