@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e40af">
+<title>DAR — Wazirabad</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#1e40af;--blue2:#3b82f6;--bl:#eff6ff;
+  --green:#15803d;--green2:#22c55e;--gl:#f0fdf4;
+  --amber:#b45309;--amber2:#f59e0b;--al:#fffbeb;
+  --red:#b91c1c;--red2:#ef4444;--rl:#fef2f2;
+  --purple:#7c3aed;--pl:#f5f3ff;
+  --teal:#0e7490;--tl:#ecfeff;
+  --pink:#be185d;--pkl:#fdf2f8;
+  --gray:#1f2937;--mid:#6b7280;--light:#f9fafb;--bdr:#e5e7eb;
+  --rad:14px;--shd:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#eef2ff;min-height:100vh;color:var(--gray);padding-bottom:84px}
+
+/* ── HEADER ── */
+.hdr{background:#dbeafe;color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(30,64,175,.35)}
+.hdr-row{display:flex;align-items:center;gap:10px}
+.back-btn{width:34px;height:34px;border-radius:9px;border:none;background:rgba(30,41,59,.1);color:#1e293b;cursor:pointer;font-size:17px;display:none;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.back-btn.show{display:flex}
+.back-btn:active{background:rgba(30,41,59,.18)}
+.hdr-info{flex:1}
+.hdr h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.hdr p{font-size:12px;color:#334155;margin-top:2px}
+.hdr-date{font-size:11px;color:#64748b;margin-top:4px}
+.share-btn{width:34px;height:34px;border-radius:9px;border:none;background:rgba(30,41,59,.1);color:#1e293b;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.share-btn:active{background:rgba(30,41,59,.18)}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bdr);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -1px 0 var(--bdr),0 -4px 16px rgba(0,0,0,.06)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 2px 7px;border:none;background:none;cursor:pointer;font-size:9px;color:var(--mid);font-family:inherit;gap:2px;transition:color .15s;position:relative}
+.nb.active{color:var(--blue)}
+.nb .ni{font-size:21px;line-height:1}
+.nb.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--blue);border-radius:0 0 3px 3px}
+
+/* ── PAGES ── */
+.page{display:none;padding:14px}
+.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:var(--rad);box-shadow:var(--shd);margin-bottom:13px;overflow:hidden}
+.ch{padding:13px 15px 11px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:9px;justify-content:space-between}
+.ch-left{display:flex;align-items:center;gap:9px}
+.ci{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ch h2{font-size:14px;font-weight:700;color:var(--gray)}
+.ch-sub{font-size:11px;color:var(--mid);margin-top:1px}
+.cb{padding:14px 15px}
+
+/* ── DASHBOARD STATS ── */
+.ds-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ds{background:#fff;border-radius:var(--rad);padding:14px 12px;box-shadow:var(--shd);text-align:center;border-top:3px solid transparent}
+.ds.c-blue{border-top-color:var(--blue2)}
+.ds.c-green{border-top-color:var(--green2)}
+.ds.c-amber{border-top-color:var(--amber2)}
+.ds.c-purple{border-top-color:#a855f7}
+.ds-num{font-size:24px;font-weight:800;line-height:1}
+.ds-lbl{font-size:11px;color:var(--mid);margin-top:4px;font-weight:500}
+
+/* ── QUICK MENU ── */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:4px}
+.qc{background:#fff;border-radius:var(--rad);padding:17px 13px;box-shadow:var(--shd);text-align:center;cursor:pointer;border-left:4px solid transparent;transition:all .15s}
+.qc:active{transform:scale(.97);box-shadow:none}
+.qc.qblue{border-left-color:var(--blue)}
+.qc.qgrn{border-left-color:var(--green2)}
+.qc.qamb{border-left-color:var(--amber2)}
+.qc.qpur{border-left-color:#a855f7}
+.qc.qteal{border-left-color:var(--teal)}
+.qc-full{grid-column:1/-1;border-left:none;border-top:4px solid var(--teal);display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left}
+.qi{font-size:28px;line-height:1}
+.ql{font-size:13px;font-weight:700;color:var(--gray);margin-top:5px}
+.qc-full .ql{margin-top:0;font-size:14px}
+.qs{font-size:11px;color:var(--mid);margin-top:3px}
+
+/* ── SDM CARDS ── */
+.sdm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sdm-card{border-radius:var(--rad);padding:13px;box-shadow:var(--shd)}
+.sdm-card.aqeel{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe}
+.sdm-card.hassan{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0}
+.sdm-name{font-size:12px;font-weight:700;margin-bottom:8px}
+.sdm-stat{font-size:11px;color:var(--mid);margin-top:3px}
+.sdm-num{font-size:20px;font-weight:800}
+
+/* ── SECTION TITLE ── */
+.st{font-size:11px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;padding-left:2px;display:flex;align-items:center;gap:5px}
+
+/* ── UPLOAD ── */
+.upz{border:2px dashed var(--bdr);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--light);margin-bottom:13px;display:block}
+.upz:hover,.upz.drag{border-color:var(--blue2);background:var(--bl)}
+.upz input{display:none}
+.up-ic{font-size:26px;margin-bottom:5px}
+.up-txt{font-size:12px;color:var(--mid);line-height:1.5}
+.up-txt strong{color:var(--blue)}
+.fn{font-size:11px;color:var(--green);font-weight:600;margin-top:5px;display:none;padding:4px 8px;background:var(--gl);border-radius:5px;border:1px solid #bbf7d0}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border-radius:0 0 var(--rad) var(--rad)}
+.dt{width:100%;font-size:12px;border-collapse:collapse}
+.dt thead{position:sticky;top:0}
+.dt th{background:#dbeafe;color:#1e293b;padding:9px 10px;text-align:left;font-weight:700;font-size:11px;white-space:nowrap;border-bottom:2px solid #93c5fd}
+.dt th:first-child{border-radius:0}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:#f8faff}
+.dt .total-row td{background:#dbeafe;color:#1e293b;font-weight:700;border-top:2px solid #93c5fd}
+
+/* ── BADGE ── */
+.bdg{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;gap:3px}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-grn{background:#dcfce7;color:#15803d}
+.b-amb{background:#fef3c7;color:#92400e}
+.b-red{background:#fee2e2;color:#991b1b}
+.b-pur{background:#ede9fe;color:#6d28d9}
+.b-teal{background:#cffafe;color:#0e7490}
+.b-pink{background:#fce7f3;color:#9d174d}
+
+/* ── PROGRESS ── */
+.pw{background:#f1f5f9;border-radius:20px;height:8px;overflow:hidden}
+.pf{height:100%;border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ── FILTER PILLS ── */
+.fp{display:flex;gap:7px;margin-bottom:13px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.fp::-webkit-scrollbar{display:none}
+.fpb{padding:7px 14px;border-radius:20px;border:1.5px solid var(--bdr);background:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;color:var(--mid);transition:all .15s;flex-shrink:0}
+.fpb.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(30,64,175,.3)}
+
+/* ── CHECKBOXES ── */
+.ck-group{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.ck-label{display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:8px;border:1.5px solid var(--bdr);background:#fff;cursor:pointer;font-size:12px;font-weight:500;color:var(--mid);transition:all .15s;user-select:none}
+.ck-label input{display:none}
+.ck-label.checked{background:var(--bl);border-color:var(--blue2);color:var(--blue)}
+.ck-box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .15s;background:#fff}
+.ck-label.checked .ck-box{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── COMPETITION TOGGLE ── */
+.comp-toggle{display:flex;align-items:center;gap:11px;padding:11px 14px;background:#fffbeb;border-radius:10px;margin-bottom:14px;cursor:pointer;border:1.5px solid #fde68a;transition:all .15s}
+.comp-toggle.on{background:#fff7ed;border-color:#fb923c}
+.csw{width:42px;height:24px;background:#cbd5e1;border-radius:12px;position:relative;transition:background .2s;flex-shrink:0}
+.comp-toggle.on .csw{background:#f97316}
+.csw::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.comp-toggle.on .csw::after{transform:translateX(18px)}
+.ct-txt{font-size:12px}
+.ct-title{font-weight:700;color:#92400e}
+.ct-sub{font-size:11px;color:var(--mid);margin-top:1px}
+
+/* ── INFO BOX ── */
+.ib{padding:11px 13px;border-radius:10px;font-size:12px;display:flex;align-items:flex-start;gap:9px;margin-bottom:13px;line-height:1.5}
+.ib.blue{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.ib.amb{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.ii{font-size:16px;flex-shrink:0}
+
+/* ── ROUTE CARDS ── */
+.rc{background:#fff;border-radius:var(--rad);box-shadow:var(--shd);margin-bottom:12px;overflow:hidden}
+.rch{padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start}
+.rc-aqeel .rch{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+.rc-hassan .rch{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.rc-comp .rch{background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+.rch-left h3{font-size:13px;font-weight:700;margin-bottom:5px}
+.rch-right{text-align:right}
+.rch-cases{font-size:22px;font-weight:800;color:var(--blue)}
+.rch-sale{font-size:11px;color:var(--green);font-weight:600;margin-top:2px}
+.rcb{padding:12px 14px}
+.pack-row{margin-bottom:10px}
+.pr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pr-name{font-size:12px;font-weight:600;color:var(--gray)}
+.pr-num{font-size:11px;color:var(--mid);font-weight:600}
+.rtotal{display:flex;justify-content:space-between;padding-top:9px;border-top:1px solid var(--bdr);font-size:12px;font-weight:600;margin-top:4px}
+
+/* ── SHARE SHEET ── */
+.share-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end}
+.share-overlay.show{display:flex}
+.share-sheet{background:#fff;border-radius:20px 20px 0 0;padding:16px;width:100%;max-height:60vh;overflow-y:auto}
+.share-title{font-size:14px;font-weight:700;text-align:center;margin-bottom:4px}
+.share-sub{font-size:12px;color:var(--mid);text-align:center;margin-bottom:16px}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sopt{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:10px 6px;border-radius:11px;transition:background .15s}
+.sopt:active{background:var(--light)}
+.sopt-ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.sopt-lbl{font-size:10px;font-weight:600;color:var(--mid);text-align:center}
+.share-close{width:100%;padding:13px;border-radius:11px;border:none;background:var(--light);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--gray)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:20px;font-size:12px;font-weight:500;z-index:1000;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.show{opacity:1}
+
+/* ── COMPARE BARS ── */
+.cmp-bar-wrap{margin-bottom:14px}
+.cmp-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px}
+.cmp-bars{display:flex;gap:3px;border-radius:8px;overflow:hidden;height:28px}
+.cmp-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+
+/* THRESHOLD */
+.thr-bar{display:flex;align-items:center;gap:10px;background:#fff8f8;border:1.5px solid #fecaca;border-radius:10px;padding:10px 13px;margin-bottom:12px;flex-wrap:wrap}
+.thr-label{font-size:12px;font-weight:600;color:#b91c1c;white-space:nowrap}
+.thr-input{width:80px;padding:6px 10px;border:1.5px solid #fca5a5;border-radius:7px;font-size:13px;font-weight:700;color:#b91c1c;text-align:center;font-family:inherit;background:#fff}
+.thr-hint{font-size:11px;color:var(--mid)}
+.row-red td{background:#fff5f5 !important}
+.row-red td:last-child{color:#b91c1c !important;font-weight:800 !important}
+/* KPI THRESHOLD */
+.kpi-thr-wrap{background:#f8faff;border:1.5px solid #bfdbfe;border-radius:10px;padding:11px 13px;margin-bottom:12px}
+.kpi-thr-title{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.kpi-thr-grid{display:flex;flex-wrap:wrap;gap:7px}
+.kpi-thr-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--gray)}
+.kpi-thr-item input{width:55px;padding:4px 7px;border:1px solid var(--bdr);border-radius:6px;font-size:12px;font-weight:600;color:var(--blue);text-align:center;font-family:inherit}
+.cell-red{background:#fff5f5 !important;color:#b91c1c !important;font-weight:700 !important;border-radius:4px}
+/* CAPTURE BTN */
+.cap-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:none;background:#f1f5f9;color:var(--gray);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.cap-btn:active{background:var(--bl);color:var(--blue);transform:scale(.97)}
+.cap-btn .cap-ic{font-size:14px}
+/* CAPTURE OVERLAY */
+.cap-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:600;display:none;align-items:center;justify-content:center;padding:16px}
+.cap-overlay.show{display:flex}
+.cap-box{background:#fff;border-radius:16px;padding:0;overflow:hidden;max-width:95vw;max-height:85vh;display:flex;flex-direction:column}
+.cap-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bdr);background:#f8faff;flex-shrink:0}
+.cap-title{font-size:13px;font-weight:700;color:var(--gray)}
+.cap-actions{display:flex;gap:8px}
+.cap-act{padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.cap-act.primary{background:var(--blue);color:#fff}
+.cap-act.secondary{background:#f1f5f9;color:var(--gray)}
+.cap-preview{overflow:auto;padding:12px;background:#f0f4ff;flex:1}
+.cap-preview img{border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.15);max-width:100%;display:block}
+.cap-loading{padding:40px;text-align:center;font-size:13px;color:var(--mid)}
+/* ═══ BORDERS — black, every report ═══ */
+.ds-sub{font-size:11px;color:var(--mid);margin-top:2px;font-weight:600}
+.card{border:1.5px solid #000}
+.cb table{border-collapse:separate;border-spacing:0;border:1.5px solid #000;border-radius:10px;overflow:hidden;width:100%}
+.cb table th,.cb table td{border-right:1px solid #000 !important;border-bottom:1px solid #000 !important}
+.cb table tr>*:last-child{border-right:none !important}
+.cb table thead th{border-bottom:1.5px solid #000 !important;background:#dbeafe;color:#000}
+.cb table tbody tr:last-child>*{border-bottom:none !important}
+.cb table tfoot td,.cb table tr.total-row td{border-top:1.5px solid #000 !important;border-bottom:none !important;background:#dbeafe;color:#000}
+.cb table tbody tr:has(+ tr.total-row)>*{border-bottom:1px solid #000 !important}
+#routeTableWrap>div{border:1.5px solid #000;border-radius:12px}
+#routeTableWrap>div table{border:none;border-radius:0}
+.ds{border-left:1px solid #000;border-right:1px solid #000;border-bottom:1px solid #000}
+.qc{border-right:1px solid #000;border-bottom:1px solid #000}
+.qc:not(.qc-full){border-top:1px solid #000}
+.cmp-bars{border:1px solid #000;padding:1px;background:#fff}
+.rc{border:1.5px solid #000}
+.sdm-card.aqeel,.sdm-card.hassan{border:1px solid #000}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1e3a8a,#3730a3);display:flex;align-items:center;justify-content:center;padding:20px}
+#loginScreen.hide{display:none}
+.lg-box{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.lg-box h2{font-size:18px;font-weight:800;text-align:center;margin-bottom:4px}
+.lg-box p{font-size:12px;color:var(--mid);text-align:center;margin-bottom:16px}
+.lg-lbl{font-size:12px;font-weight:700;color:var(--mid);margin:10px 0 5px;display:block}
+.lg-in{width:100%;padding:11px 12px;border-radius:10px;border:1.5px solid var(--bdr);font-size:15px;background:#fff;color:#000}
+.lg-btn{width:100%;margin-top:16px;padding:12px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.lg-err{color:#b91c1c;font-size:12px;font-weight:700;text-align:center;margin-top:10px;min-height:16px}
+.pw-row{position:relative}
+.pw-row .lg-in{padding-right:64px}
+.pw-tog{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:#eef2ff;color:#1e3a8a;font-size:12px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer}
+.u-list{margin-top:14px;border:1px solid var(--bdr);border-radius:12px;overflow:hidden}
+.u-row{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;font-size:12px;border-bottom:1px solid var(--bdr);background:#fff}
+.u-row:last-child{border-bottom:none}
+/* ── ADMIN ── */
+#adminModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+#adminModal.show{display:flex}
+.ad-box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;max-height:90vh;overflow:auto}
+.ad-box h3{font-size:16px;font-weight:800;margin-bottom:12px}
+.ad-btns{display:flex;gap:8px;margin-bottom:12px}
+.ad-btns button{flex:1}
+.ad-msg{font-size:12px;font-weight:700;margin-top:10px;min-height:16px}
+.ad-msg.ok{color:#15803d}.ad-msg.bad{color:#b91c1c}
+.acct-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 2px;padding:10px 12px;background:#f8faff;border-radius:12px;border:1px solid var(--bdr);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="lg-box">
+    <h2>🔐 DAR Login</h2>
+    <p>ID aur password se login karein</p>
+    <label class="lg-lbl" for="lgId">ID</label>
+    <input class="lg-in" id="lgId" type="text" autocomplete="username" placeholder="ID likhein (jaise 1000)" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="lg-lbl" for="lgPass">Password</label>
+    <div class="pw-row"><input class="lg-in" id="lgPass" type="text" autocomplete="current-password" placeholder="Password likhein" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-tog" onclick="togPw('lgPass',this)">Hide</button></div>
+    <button class="lg-btn" onclick="doLogin()">Login</button>
+    <div class="lg-err" id="lgErr"></div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD (logged-in user changes own password) -->
+<div id="chgModal" onclick="if(event.target===this)closeChgPw()" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px">
+  <div class="ad-box">
+    <h3>Password Change Karein</h3>
+    <label class="lg-lbl">Purana Password</label>
+    <div class="pw-row"><input class="lg-in" id="cpOld" type="text" placeholder="Purana password"><button type="button" class="pw-tog" onclick="togPw('cpOld',this)">Hide</button></div>
+    <label class="lg-lbl">Naya Password</label>
+    <div class="pw-row"><input class="lg-in" id="cpNew" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('cpNew',this)">Hide</button></div>
+    <label class="lg-lbl">Naya Password Dobara</label>
+    <div class="pw-row"><input class="lg-in" id="cpNew2" type="text" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('cpNew2',this)">Hide</button></div>
+    <button class="lg-btn" onclick="doChgPw()">Password Change Karein</button>
+    <div class="ad-msg" id="cpMsg"></div>
+    <button class="lg-btn" style="background:#64748b" onclick="closeChgPw()">Band Karein</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminModal" onclick="if(event.target===this)closeAdmin()">
+  <div class="ad-box">
+    <h3>🛠️ Admin Panel</h3>
+    <div class="ad-btns">
+      <button class="cap-btn" onclick="adShow('create')">➕ Create ID</button>
+      <button class="cap-btn" onclick="adShow('reset')">🔑 Reset Password</button>
+    </div>
+    <div id="adCreate" style="display:none">
+      <label class="lg-lbl">Naya ID (jaise 1000)</label>
+      <input class="lg-in" id="crId" type="text" inputmode="numeric" placeholder="ID">
+      <label class="lg-lbl">Naam (jis ka ID hai)</label>
+      <input class="lg-in" id="crName" type="text" placeholder="Naam likhein">
+      <label class="lg-lbl">Password (koi bhi)</label>
+      <div class="pw-row"><input class="lg-in" id="crPass" type="text" placeholder="Password"><button type="button" class="pw-tog" onclick="togPw('crPass',this)">Hide</button></div>
+      <button class="lg-btn" onclick="adCreate()">ID Create Karein</button>
+    </div>
+    <div id="adReset" style="display:none">
+      <label class="lg-lbl">ID jiska password reset karna hai</label>
+      <input class="lg-in" id="rsId" type="text" inputmode="numeric" placeholder="ID">
+      <label class="lg-lbl">Naya Password</label>
+      <div class="pw-row"><input class="lg-in" id="rsPass" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('rsPass',this)">Hide</button></div>
+      <button class="lg-btn" onclick="adReset()">Password Reset Karein</button>
+    </div>
+    <div class="ad-msg" id="adMsg"></div>
+    <div class="st" style="margin:12px 0 6px;font-size:12px">Saari IDs</div>
+    <div class="u-list" id="uList"></div>
+    <button class="lg-btn" style="background:#64748b" onclick="closeAdmin()">Band Karein</button>
+  </div>
+</div>
+
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <button class="back-btn" id="backBtn" onclick="goBack()">◀</button>
+    <div class="hdr-info">
+      <h1 id="hTitle">📊 DAR — Wazirabad</h1>
+      <p id="hSub">Daily Activities Reporting System</p>
+    </div>
+    <button class="share-btn" onclick="openShare()" title="Share">⬆️</button>
+  </div>
+  <div class="hdr-date" id="hDate"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SHARE SHEET -->
+<div class="share-overlay" id="shareOverlay" onclick="closeShare(event)">
+  <div class="share-sheet" onclick="event.stopPropagation()">
+    <div class="share-title">Report Share karein</div>
+    <div class="share-sub">Koi bhi option choose karein</div>
+    <div class="share-grid">
+      <div class="sopt" onclick="shareAction('screenshot')">
+        <div class="sopt-ic" style="background:#dbeafe">📸</div>
+        <div class="sopt-lbl">Screenshot</div>
+      </div>
+      <div class="sopt" onclick="shareAction('whatsapp')">
+        <div class="sopt-ic" style="background:#dcfce7">💬</div>
+        <div class="sopt-lbl">WhatsApp</div>
+      </div>
+      <div class="sopt" onclick="shareAction('link')">
+        <div class="sopt-ic" style="background:#ede9fe">🔗</div>
+        <div class="sopt-lbl">Link Copy</div>
+      </div>
+      <div class="sopt" onclick="shareAction('pdf')">
+        <div class="sopt-ic" style="background:#fee2e2">📄</div>
+        <div class="sopt-lbl">PDF/Print</div>
+      </div>
+      <div class="sopt" onclick="shareAction('email')">
+        <div class="sopt-ic" style="background:#fce7f3">📧</div>
+        <div class="sopt-lbl">Email</div>
+      </div>
+      <div class="sopt" onclick="shareAction('download')">
+        <div class="sopt-ic" style="background:#cffafe">💾</div>
+        <div class="sopt-lbl">Download</div>
+      </div>
+      <div class="sopt" onclick="shareAction('sms')">
+        <div class="sopt-ic" style="background:#fef3c7">📱</div>
+        <div class="sopt-lbl">SMS</div>
+      </div>
+      <div class="sopt" onclick="shareAction('copy')">
+        <div class="sopt-ic" style="background:#f1f5f9">📋</div>
+        <div class="sopt-lbl">Copy Text</div>
+      </div>
+    </div>
+    <button class="share-close" onclick="closeShare()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div class="page active" id="page-home">
+  <div id="acctBar"></div>
+  <div class="ds-wrap" id="homeStats"></div>
+  <div class="sdm-grid" id="homeSDM"></div>
+
+  <div class="st">Menu</div>
+  <div class="qg">
+    <div class="qc qblue" onclick="goTo('page-kpi')"><div class="qi">🎯</div><div class="ql">KPI Report</div><div class="qs">SDM & PSR Wise</div></div>
+    <div class="qc qgrn" onclick="goTo('page-booking')"><div class="qi">📋</div><div class="ql">Booking (R331)</div><div class="qs">Order Data</div></div>
+    <div class="qc qamb" onclick="goTo('page-sale')"><div class="qi">🚚</div><div class="ql">Sale (R333)</div><div class="qs">Delivery Data</div></div>
+    <div class="qc qpur" onclick="goTo('page-compare')"><div class="qi">⚖️</div><div class="ql">Comparison</div><div class="qs">Booking vs Delivery</div></div>
+  </div>
+  <div class="qg" style="margin-top:7px">
+    <div class="qc qteal" onclick="goTo('page-route')"><div class="qi">🗺️</div><div class="ql">Route Wise</div><div class="qs">Pack-wise per Route</div></div>
+    <div class="qc qpur" onclick="goTo('page-pack')"><div class="qi">📦</div><div class="ql">Pack Wise</div><div class="qs">Select packs &amp; totals</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ KPI ══════════════════ -->
+<div class="page" id="page-kpi">
+  <div class="card">
+    <div class="ch">
+      <div class="ch-left"><div class="ci" style="background:var(--bl)">🎯</div><div><h2>KPI Report</h2><div class="ch-sub" id="kpiDateSub">Date: 06/12/2026</div></div></div>
+    </div>
+    <div class="cb">
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'kpi')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'kpi')">
+        <div class="up-ic">🎯</div>
+        <div class="up-txt"><strong>KPI File Upload</strong><br>SDM / PSR KPI data (CSV ya Excel)</div>
+        <div class="fn" id="kpi-fn"></div>
+      </label>
+
+      <div class="comp-toggle" id="compToggle" onclick="toggleComp()">
+        <div class="csw"></div>
+        <div class="ct-txt"><div class="ct-title">🏁 Competition Route Filter</div><div class="ct-sub">ON karein — sirf Competition Route KPI dekhein</div></div>
+      </div>
+
+      <div class="kpi-thr-wrap">
+        <div class="kpi-thr-title">🔴 KPI Threshold — is se kam ho to red</div>
+        <div class="kpi-thr-grid" id="kpiThrGrid">
+          <div class="kpi-thr-item"><span>Call Completion</span> &lt; <input type="number" id="thr-callComp" value="95" min="0" max="100" oninput="renderKPI()">%</div>
+          <div class="kpi-thr-item"><span>Strike Rate</span> &lt; <input type="number" id="thr-strike" value="70" min="0" max="100" oninput="renderKPI()">%</div>
+          <div class="kpi-thr-item"><span>SKU/Order</span> &lt; <input type="number" id="thr-skuOrder" value="4" min="0" step="0.1" oninput="renderKPI()"></div>
+          <div class="kpi-thr-item"><span>Order Vs Delivery</span> &lt; <input type="number" id="thr-delVsOrd" value="90" min="0" max="100" oninput="renderKPI()">%</div>
+          <div class="kpi-thr-item"><span>Drop Size</span> &lt; <input type="number" id="thr-dropSize" value="5" min="0" step="0.1" oninput="renderKPI()"></div>
+          <div class="kpi-thr-item"><span>Full In</span> &lt; <input type="number" id="thr-fullIn" value="80" min="0" max="100" oninput="renderKPI()">%</div>
+          <div class="kpi-thr-item"><span>Total SKU</span> &lt; <input type="number" id="thr-totalSku" value="20" min="0" oninput="renderKPI()"></div>
+          <div class="kpi-thr-item"><span>Inv. Booked</span> &lt; <input type="number" id="thr-invBooked" value="20" min="0" oninput="renderKPI()"></div>
+          <div class="kpi-thr-item"><span>Inv. Delivered</span> &lt; <input type="number" id="thr-invDel" value="20" min="0" oninput="renderKPI()"></div>
+        </div>
+      </div>
+      <div class="st">📌 Columns Select karein</div>
+      <div class="ck-group" id="kpiCols">
+        <label class="ck-label checked" data-col="callComp"><div class="ck-box">✓</div>Call Completion %</label>
+        <label class="ck-label checked" data-col="strike"><div class="ck-box">✓</div>Strike Rate %</label>
+        <label class="ck-label checked" data-col="skuOrder"><div class="ck-box">✓</div>SKU</label>
+        <label class="ck-label checked" data-col="delVsOrd"><div class="ck-box">✓</div>Order vs Delivery %</label>
+        <label class="ck-label" data-col="dropSize"><div class="ck-box"></div>Drop Size</label>
+        <label class="ck-label" data-col="fullIn"><div class="ck-box"></div>Full In %</label>
+        <label class="ck-label" data-col="totalSku"><div class="ck-box"></div>Total SKUs</label>
+        <label class="ck-label" data-col="invBooked"><div class="ck-box"></div>Inv. Booked</label>
+        <label class="ck-label" data-col="invDel"><div class="ck-box"></div>Inv. Delivered</label>
+        <label class="ck-label" data-col="sdmCol" id="sdmColToggle"><div class="ck-box"></div>SDM Column</label>
+      </div>
+
+      <div class="fp" id="kpiFilterPills">
+        <button class="fpb active" onclick="kpiFilter(this,'all')">Sab</button>
+        <button class="fpb" onclick="kpiFilter(this,'sdm')">SDM Wise</button>
+        <button class="fpb" onclick="kpiFilter(this,'psr')">PSR / Route Wise</button>
+        <button class="fpb" onclick="kpiFilter(this,'aqeel')">🔵 Aqeel</button>
+        <button class="fpb" onclick="kpiFilter(this,'hassan')">🟢 Hassan</button>
+      </div>
+
+      <div id="kpi-sdm-wrap">
+        <div class="st" style="display:flex;justify-content:space-between;align-items:center">🔵 SDM Wise KPI<button class="cap-btn" onclick="captureEl('kpi-sdm-wrap','SDM KPI Report','SDM-KPI')"><span class="cap-ic">📤</span>Share</button></div>
+        <div class="tw"><table class="dt" id="sdmTbl"></table></div>
+      </div>
+      <div id="kpi-psr-wrap" style="margin-top:16px">
+        <div class="st" style="display:flex;justify-content:space-between;align-items:center">👤 PSR / Route Wise KPI<button class="cap-btn" onclick="captureEl('kpi-psr-wrap','PSR KPI Report','PSR-KPI')"><span class="cap-ic">📤</span>Share</button></div>
+        <div class="tw"><table class="dt" id="psrTbl"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ BOOKING R331 ══════════════════ -->
+<div class="page" id="page-booking">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--gl)">📋</div><div><h2>Booking Report</h2><div class="ch-sub">R331 — Order Data</div></div></div></div>
+    <div class="cb">
+      <div class="fp">
+        <button class="fpb active" onclick="bkgSDM(this,'all')">📊 Sab</button>
+        <button class="fpb" onclick="bkgSDM(this,'aqeel')">Aqeel Ahmed</button>
+        <button class="fpb" onclick="bkgSDM(this,'hassan')">Muhammad Hassan</button>
+      </div>
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'booking')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'booking')">
+        <div class="up-ic">📋</div>
+        <div class="up-txt"><strong>R333 File Upload</strong><br>Booking / Order data</div>
+        <div class="fn" id="booking-fn"></div>
+      </label>
+      <div class="ds-wrap" id="bkgStats" style="margin-bottom:13px"></div>
+      <div id="booking-table-wrap"><div class="st" style="display:flex;justify-content:space-between;align-items:center">📊 Route Wise Booking<button class="cap-btn" onclick="captureEl('booking-table-wrap','Booking Report R331','Booking-R331')"><span class="cap-ic">📤</span>Share</button></div>
+      <div class="tw"><table class="dt" id="bkgTbl"></table></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SALE R333 ══════════════════ -->
+<div class="page" id="page-sale">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--al)">🚚</div><div><h2>Sale / Delivery</h2><div class="ch-sub" id="saleSub">R333 — 01/11/2026-19/11/2026</div></div></div></div>
+    <div class="cb">
+      <div class="fp">
+        <button class="fpb active" onclick="saleSDM(this,'all')">📊 Sab</button>
+        <button class="fpb" onclick="saleSDM(this,'aqeel')">Aqeel Ahmed</button>
+        <button class="fpb" onclick="saleSDM(this,'hassan')">Muhammad Hassan</button>
+      </div>
+      <div class="thr-bar">
+        <span class="thr-label">🔴 Red Threshold:</span>
+        <input class="thr-input" type="number" id="saleThr" value="200" min="0" oninput="renderSale()">
+        <span class="thr-hint">Cases is se kam ho to row red ho jayegi</span>
+      </div>
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'sale')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'sale')">
+        <div class="up-ic">🚚</div>
+        <div class="up-txt"><strong>R331 File Upload</strong><br>Sale / Delivery data</div>
+        <div class="fn" id="sale-fn"></div>
+      </label>
+      <div class="ds-wrap" id="saleStats" style="margin-bottom:13px"></div>
+      <div id="sale-table-wrap"><div class="st" style="display:flex;justify-content:space-between;align-items:center">📊 Route Wise Sale<button class="cap-btn" onclick="captureEl('sale-table-wrap','Sale Report R333','Sale-R333')"><span class="cap-ic">📤</span>Share</button></div>
+      <div class="tw"><table class="dt" id="saleTbl"></table></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ COMPARISON ══════════════════ -->
+<div class="page" id="page-compare">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--pl)">⚖️</div><div><h2>Comparison</h2><div class="ch-sub">Booking vs Delivery vs Return</div></div></div></div>
+    <div class="cb">
+      <div class="fp">
+        <button class="fpb active" onclick="cmpSDM(this,'all')">📊 Sab</button>
+        <button class="fpb" onclick="cmpSDM(this,'aqeel')">Aqeel Ahmed</button>
+        <button class="fpb" onclick="cmpSDM(this,'hassan')">Muhammad Hassan</button>
+      </div>
+      <!-- Upload both files -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px">
+        <div>
+          <div class="st" style="margin-bottom:4px">📋 R333 — Booking</div>
+          <label class="upz" style="padding:14px 10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'cmpB')">
+            <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'cmpB')">
+            <div style="font-size:24px;margin-bottom:4px">📋</div>
+            <div class="up-txt" style="font-size:11px"><strong>R333 Upload</strong><br>Booking / Order file</div>
+            <div class="fn" id="cmpB-fn"></div>
+          </label>
+        </div>
+        <div>
+          <div class="st" style="margin-bottom:4px">🚚 R331 — Delivery</div>
+          <label class="upz" style="padding:14px 10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'cmpS')">
+            <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'cmpS')">
+            <div style="font-size:24px;margin-bottom:4px">🚚</div>
+            <div class="up-txt" style="font-size:11px"><strong>R331 Upload</strong><br>Sale / Delivery file</div>
+            <div class="fn" id="cmpS-fn"></div>
+          </label>
+        </div>
+      </div>
+      <div class="ds-wrap" id="cmpStats" style="margin-bottom:14px"></div>
+      <div id="cmp-sdm-wrap"><div class="st" style="display:flex;justify-content:space-between;align-items:center">SDM Wise — Booking vs Delivery<button class="cap-btn" onclick="captureEl('cmp-sdm-wrap','Comparison — SDM Wise','Compare-SDM')"><span class="cap-ic">📤</span>Share</button></div>
+      <div id="cmpBars" style="margin-bottom:14px"></div>
+      <div id="cmp-route-wrap"><div class="st" style="display:flex;justify-content:space-between;align-items:center">📊 Route Wise Summary<button class="cap-btn" onclick="captureEl('cmp-route-wrap','Comparison — Route Wise','Compare-Routes')"><span class="cap-ic">📤</span>Share</button></div>
+      <div class="tw"><table class="dt" id="cmpTbl"></table></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ROUTE WISE ══════════════════ -->
+<div class="page" id="page-route">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--tl)">🗺️</div><div><h2>Route Wise — Pack Booking</h2><div class="ch-sub">Route select karein → Pack-wise table</div></div></div></div>
+    <div class="cb">
+      <!-- Upload -->
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'route')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'route')">
+        <div class="up-ic">🗺️</div>
+        <div class="up-txt"><strong>Route / Booking File Upload</strong><br>Sales Orders Excel file</div>
+        <div class="fn" id="route-fn"></div>
+      </label>
+      <!-- SDM Filter -->
+      <div class="fp" id="routeSDMFilter">
+        <button class="fpb active" onclick="routeSDMFilt(this,'all')">📊 Sab</button>
+        <button class="fpb" onclick="routeSDMFilt(this,'aqeel')">Aqeel Ahmed</button>
+        <button class="fpb" onclick="routeSDMFilt(this,'hassan')">Muhammad Hassan</button>
+      </div>
+      <!-- Route filter pills -->
+      <div class="fp" id="routeFilters">
+        <button class="fpb active" onclick="routeFilter(this,'all')">📊 Sab Routes</button>
+        <button class="fpb" onclick="routeFilter(this,'GT')">G.T Road</button>
+        <button class="fpb" onclick="routeFilter(this,'CR')">Circular Rd</button>
+        <button class="fpb" onclick="routeFilter(this,'MB')">Main Bazar</button>
+        <button class="fpb" onclick="routeFilter(this,'BH')">Bhatiky</button>
+        <button class="fpb" onclick="routeFilter(this,'AA')">Aalabad</button>
+        <button class="fpb" onclick="routeFilter(this,'DR')">Daska Rd</button>
+        <button class="fpb" onclick="routeFilter(this,'SR')">Sialkot Rd</button>
+        <button class="fpb" onclick="routeFilter(this,'CO')">Competition</button>
+      </div>
+      <!-- Route pivot table -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="st" style="margin-bottom:0">📊 Pack-wise Table</div><button class="cap-btn" onclick="captureEl('routeTableWrap','Route Wise Booking','Route-Pack-Booking')"><span class="cap-ic">📤</span>Share</button></div>
+      <div id="routeTableWrap"></div>
+      <div style="margin:16px 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="cap-btn" onclick="toggleNewFormat()"><span class="cap-ic">🆕</span>New Format</button><button class="cap-btn" onclick="toggleSaleReport()"><span class="cap-ic">📑</span>Sale Report</button></div>
+      <div id="newFormatWrap" style="display:none;margin-bottom:14px"></div>
+      <div id="saleReportWrap" style="display:none;margin-bottom:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PACK WISE ══════════════════ -->
+<div class="page" id="page-pack">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--pl)">📦</div><div><h2>Pack Wise Booking</h2><div class="ch-sub">Packs select karein — booking &amp; total</div></div></div></div>
+    <div class="cb">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="cap-btn" onclick="captureEl('pack-capture','Pack, Brand &amp; Route Booking','Pack-Brand-Route-Booking')"><span class="cap-ic">📤</span>Share</button></div>
+      <div id="pack-capture" style="background:#fff">
+        <div class="no-cap">
+          <div class="fp">
+            <button class="fpb active" onclick="packSDM(this,'all')">📊 Sab</button>
+            <button class="fpb" onclick="packSDM(this,'aqeel')">Aqeel Ahmed</button>
+            <button class="fpb" onclick="packSDM(this,'hassan')">Muhammad Hassan</button>
+          </div>
+          <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'pack')">
+            <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'pack')">
+            <div class="up-ic">📦</div>
+            <div class="up-txt"><strong>R333 File Upload</strong><br>Booking / Order data</div>
+            <div class="fn" id="pack-fn"></div>
+          </label>
+          <div class="st">📌 Pack Select karein</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="cap-btn" onclick="packAll(true)">✅ Sab Select</button>
+            <button class="cap-btn" onclick="packAll(false)">✖ Sab Clear</button>
+          </div>
+          <div class="ck-group" id="packChecks"></div>
+          <div class="st" style="margin-top:14px">🏷️ Brand Select karein</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="cap-btn" onclick="brandAll(true)">✅ Sab Select</button>
+            <button class="cap-btn" onclick="brandAll(false)">✖ Sab Clear</button>
+          </div>
+          <div class="ck-group" id="brandChecks"></div>
+        </div>
+        <div style="text-align:center;padding:10px 6px 4px">
+          <div style="font-size:17px;font-weight:800">Mehar Muneer Brothers</div>
+          <div style="font-size:13px;font-weight:700;color:var(--mid);margin-top:2px">Today Booking in Focus Packs — 10 Dec 2026</div>
+        </div>
+        <div class="st" style="margin-top:12px">🧾 Selected Sale</div>
+        <div class="tw"><table class="dt" id="selSaleTbl"></table></div>
+        <div class="st" style="margin-top:14px">📊 Pack Wise Booking</div>
+        <div class="tw"><table class="dt" id="packTbl"></table></div>
+        <div class="st" style="margin-top:14px">🏷️ Brand Wise Booking</div>
+        <div class="ds-sub" id="brandNote" style="margin:0 0 8px"></div>
+        <div class="tw"><table class="dt" id="brandTbl"></table></div>
+        <div id="route-capture" style="margin-top:14px;background:#fff">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <div class="st" style="margin:0">🗺️ Route Wise Booking</div>
+            <button class="cap-btn no-cap" onclick="captureEl('route-capture','Route Wise Booking','Route-Wise-Booking')"><span class="cap-ic">📤</span>Share</button>
+          </div>
+          <div class="tw"><table class="dt" id="packRouteTbl"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ALL PJP (R369) ══════════════════ -->
+<div class="page" id="page-pjp">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--gl)">🗂️</div><div><h2>All PJP</h2><div class="ch-sub">R369 — Total Outlets</div></div></div></div>
+    <div class="cb">
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'pjp')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'pjp')">
+        <div class="up-ic">🗂️</div>
+        <div class="up-txt"><strong>R369 File Upload</strong><br>All PJP report</div>
+        <div class="fn" id="pjp-fn"></div>
+      </label>
+      <div class="ds-wrap" id="pjpStats" style="margin-top:12px"></div>
+      <div id="pjpSdmWrap" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="bnav">
+  <button class="nb active" id="n-home" onclick="goTo('page-home')"><span class="ni">🏠</span>Home</button>
+  <button class="nb" id="n-kpi" onclick="goTo('page-kpi')"><span class="ni">🎯</span>KPI</button>
+  <button class="nb" id="n-booking" onclick="goTo('page-booking')"><span class="ni">📋</span>R333</button>
+  <button class="nb" id="n-sale" onclick="goTo('page-sale')"><span class="ni">🚚</span>R331</button>
+  <button class="nb" id="n-compare" onclick="goTo('page-compare')"><span class="ni">⚖️</span>Compare</button>
+  <button class="nb" id="n-route" onclick="goTo('page-route')"><span class="ni">🗺️</span>Route</button>
+  <button class="nb" id="n-pack" onclick="goTo('page-pack')"><span class="ni">📦</span>Pack</button>
+  <button class="nb" id="n-pjp" onclick="goTo('page-pjp')"><span class="ni">🗂️</span>All PJP</button>
+</nav>
+
+<script>document.addEventListener('DOMContentLoaded',function(){loadUsers(); if(currentUser()) enterApp();});
+
+// ═══════════════════ LOGIN & USERS ═══════════════════
+// Users are stored in this browser. Admin account is created automatically on first open.
+const ADMIN_ID='1000', ADMIN_PASS='ABC12345';
+function loadUsers(){
+  let u={};
+  try{u=JSON.parse(localStorage.getItem('dar_users')||'{}');}catch(e){u={};}
+  if(!u[ADMIN_ID]){u[ADMIN_ID]={pass:ADMIN_PASS,role:'admin',name:'Admin'};saveUsers(u);}
+  return u;
+}
+function saveUsers(u){try{localStorage.setItem('dar_users',JSON.stringify(u));}catch(e){}}
+function currentUser(){try{return JSON.parse(sessionStorage.getItem('dar_session')||'null');}catch(e){return null;}}
+function doLogin(){
+  const id=document.getElementById('lgId').value.trim();
+  const pw=document.getElementById('lgPass').value;
+  const users=loadUsers();
+  const err=document.getElementById('lgErr');
+  if(!id||!pw){err.textContent='ID aur password dono likhein';return;}
+  const u=users[id];
+  if(!u||u.pass!==pw){err.textContent='ID ya password galat hai';return;}
+  sessionStorage.setItem('dar_session',JSON.stringify({id:id,role:u.role,name:u.name||''}));
+  err.textContent='';
+  document.getElementById('lgPass').value='';
+  enterApp();
+}
+function enterApp(){
+  const me=currentUser();
+  document.getElementById('loginScreen').classList.add('hide');
+  const bar=document.getElementById('acctBar');
+  if(bar){
+    bar.innerHTML=`<div class="acct-bar"><span>👤 ${esc(me.name||'')} <strong>(ID: ${esc(me.id)})</strong> — ${me.role==='admin'?'Admin':'User'}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${me.role==='admin'?'<button class="cap-btn" onclick="openAdmin()">🛠️ Admin</button>':''}<button class="cap-btn" onclick="openChgPw()">Change Password</button><button class="cap-btn" onclick="doLogout()">🚪 Logout</button></span></div>`;
+  }
+}
+function doLogout(){
+  sessionStorage.removeItem('dar_session');
+  document.getElementById('loginScreen').classList.remove('hide');
+  document.getElementById('lgId').value='';
+  document.getElementById('lgPass').value='';
+  closeAdmin();
+}
+function openAdmin(){
+  const me=currentUser();
+  if(!me||me.role!=='admin'){alert('Sirf admin ye kar sakta hai');return;}
+  document.getElementById('adminModal').classList.add('show');
+  adShow('create');
+  renderUserList();
+}
+function closeAdmin(){
+  document.getElementById('adminModal').classList.remove('show');
+  adMsg('',true);
+}
+function adShow(which){
+  document.getElementById('adCreate').style.display=which==='create'?'block':'none';
+  document.getElementById('adReset').style.display=which==='reset'?'block':'none';
+  adMsg('',true);
+}
+function openChgPw(){
+  const me=currentUser(); if(!me){return;}
+  ['cpOld','cpNew','cpNew2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cpMsg').textContent='';
+  document.getElementById('chgModal').style.display='flex';
+}
+function closeChgPw(){ document.getElementById('chgModal').style.display='none'; }
+function doChgPw(){
+  const me=currentUser(); if(!me){return;}
+  const old=document.getElementById('cpOld').value;
+  const n1=document.getElementById('cpNew').value;
+  const n2=document.getElementById('cpNew2').value;
+  const m=document.getElementById('cpMsg');
+  const users=loadUsers();
+  const u=users[me.id];
+  const say=(t,ok)=>{m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');};
+  if(!u){say('ID nahi mili',false);return;}
+  if(old!==u.pass){say('Purana password galat hai',false);return;}
+  if(!n1){say('Naya password likhein',false);return;}
+  if(n1!==n2){say('Naya password dono boxes mein same nahi hai',false);return;}
+  if(n1===old){say('Naya password purane se alag rakhein',false);return;}
+  u.pass=n1; saveUsers(users);
+  ['cpOld','cpNew','cpNew2'].forEach(id=>document.getElementById(id).value='');
+  say('✅ Password badal gaya',true);
+}
+function togPw(inputId,btn){
+  const i=document.getElementById(inputId);
+  const showing=i.type==='text';
+  i.type=showing?'password':'text';
+  btn.textContent=showing?'Show':'Hide';
+}
+function renderUserList(){
+  const box=document.getElementById('uList'); if(!box) return;
+  const users=loadUsers();
+  box.innerHTML=Object.keys(users).sort().map(id=>{const u=users[id];
+    return `<div class="u-row"><span><strong>${esc(id)}</strong> — ${esc(u.name||'-')}</span><span style="color:var(--mid)">${u.role==='admin'?'Admin':'User'}</span></div>`;}).join('');
+}
+function adMsg(t,ok){const m=document.getElementById('adMsg'); m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');}
+function adCreate(){
+  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
+  const id=document.getElementById('crId').value.trim();
+  const name=document.getElementById('crName').value.trim();
+  const pw=document.getElementById('crPass').value;
+  if(!/^\d+$/.test(id)){adMsg('ID sirf numbers mein likhein (jaise 1000)',false);return;}
+  if(!name){adMsg('Naam likhein',false);return;}
+  if(!pw){adMsg('Password likhein',false);return;}
+  const users=loadUsers();
+  if(users[id]){adMsg('Ye ID pehle se bani hui hai',false);return;}
+  users[id]={pass:pw,role:'user',name:name}; saveUsers(users);
+  document.getElementById('crId').value=''; document.getElementById('crName').value=''; document.getElementById('crPass').value='';
+  adMsg('✅ ID '+id+' ('+name+') ban gayi',true);
+  renderUserList();
+}
+function adReset(){
+  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
+  const id=document.getElementById('rsId').value.trim();
+  const pw=document.getElementById('rsPass').value;
+  if(!pw){adMsg('Naya password likhein',false);return;}
+  const users=loadUsers();
+  if(!users[id]){adMsg('Ye ID nahi mili',false);return;}
+  users[id].pass=pw; saveUsers(users);
+  document.getElementById('rsId').value=''; document.getElementById('rsPass').value='';
+  adMsg('✅ ID '+id+' ka password reset ho gaya',true);
+  renderUserList();
+}
+
+// ═══════════════════ ACTUAL DATA ═══════════════════
+const KNOWN_ROUTES={GT:'1000907-G.T ROAD',CR:'1000906-Circular Road',MB:'1000908-MAIN BAZAR',BH:'BHATIKY',AA:'AALABAD',DR:'1001494-DASKA ROAD',SR:'1000910-Sialkot Road',CO:'Competition Route'};
+const kpiData = [
+  {id:'GT', pjp:'1000907-G.T ROAD',      psr:'Sharjeel Arshad',  out:147, sch:32, act:32, callComp:100, unplan:3, schOrd:24, totalOrd:27, strike:75, skuOrder:5.0, delVsOrd:97, fullIn:0, dropSize:13.1, totalSku:27, invBooked:27, invDel:32, sdm:'Aqeel Ahmed', comp:false},
+  {id:'CR', pjp:'1000906-Circular Road',  psr:'Najaf Ali',        out:124, sch:35, act:35, callComp:100, unplan:3, schOrd:26, totalOrd:29, strike:74, skuOrder:4.5, delVsOrd:100,fullIn:0, dropSize:9.9,  totalSku:26, invBooked:30, invDel:31, sdm:'Aqeel Ahmed', comp:false},
+  {id:'MB', pjp:'1000908-MAIN BAZAR',     psr:'Umer Farooq',      out:98,  sch:29, act:29, callComp:100, unplan:0, schOrd:22, totalOrd:22, strike:76, skuOrder:5.0, delVsOrd:100,fullIn:0, dropSize:7.9,  totalSku:24, invBooked:23, invDel:26, sdm:'Aqeel Ahmed', comp:false},
+  {id:'BH', pjp:'BHATIKY',               psr:'Muhammad Usman',   out:113, sch:35, act:35, callComp:100, unplan:0, schOrd:25, totalOrd:25, strike:71, skuOrder:3.0, delVsOrd:100,fullIn:0, dropSize:4.7,  totalSku:17, invBooked:26, invDel:24, sdm:'Aqeel Ahmed', comp:false},
+  {id:'AA', pjp:'AALABAD',               psr:'Anas Iqbal',       out:121, sch:28, act:28, callComp:100, unplan:1, schOrd:12, totalOrd:13, strike:43, skuOrder:3.7, delVsOrd:100,fullIn:0, dropSize:9.8,  totalSku:19, invBooked:13, invDel:21, sdm:'Muhammad Hassan', comp:false},
+  {id:'DR', pjp:'1001494-DASKA ROAD',    psr:'Waqas Mukhtar',    out:109, sch:32, act:32, callComp:100, unplan:0, schOrd:24, totalOrd:24, strike:75, skuOrder:4.0, delVsOrd:100,fullIn:0, dropSize:6.4,  totalSku:22, invBooked:24, invDel:31, sdm:'Muhammad Hassan', comp:false},
+  {id:'SR', pjp:'1000910-Sialkot Road',  psr:'Nouman Butt',      out:120, sch:28, act:28, callComp:100, unplan:2, schOrd:20, totalOrd:22, strike:71, skuOrder:3.2, delVsOrd:100,fullIn:0, dropSize:7.0,  totalSku:24, invBooked:22, invDel:25, sdm:'Muhammad Hassan', comp:false},
+  {id:'CO', pjp:'Competition Route',     psr:'Salman Ramzan',    out:163, sch:11, act:11, callComp:100, unplan:2, schOrd:9,  totalOrd:11, strike:82, skuOrder:2.4, delVsOrd:0,  fullIn:0, dropSize:0,    totalSku:0,  invBooked:12, invDel:0,  sdm:'Muhammad Hassan', comp:true},
+];
+
+// R331 (Sales Orders dump) — route → packs / orders / SDM  (replaced on every upload)
+const routePacks={"CR": {"label": "1000906-Circular Road", "sdmName": "Aqeel Ahmed", "orders": 25, "packs": {"1000PET": 57.0, "1000Tetra": 3.0, "1500AquF": 17.0, "1500PET": 30.0, "200TetPk": 2.1666, "240Slice": 2.0, "240Sting": 17.0, "250RB": 76.0, "300Sting": 13.0, "345PET": 18.0, "500AquF": 41.0, "500PET": 2.0, "500Sting": 4.0, "5LBulk": 7.0}, "pb": {"1000PET": {"7-UP": 6.0, "M.DEW": 27.0, "PEPSI": 24.0}, "1000Tetra": {"S-M-JUICE": 3.0}, "1500AquF": {"Aquafina": 17.0}, "1500PET": {"7-UP": 3.0, "M.DEW": 13.0, "PEPSI": 14.0}, "200TetPk": {"S-M-JUICE": 2.1666}, "240Slice": {"S-M-JUICE": 2.0}, "240Sting": {"STING - BB": 17.0}, "250RB": {"7-UP": 4.0, "M.DEW": 49.0, "PEPSI": 23.0}, "300Sting": {"STING - BB": 13.0}, "345PET": {"7-UP": 1.0, "M.DEW": 9.0, "PEPSI": 8.0}, "500AquF": {"Aquafina": 41.0}, "500PET": {"PEPSI": 2.0}, "500Sting": {"STING - BB": 4.0}, "5LBulk": {"Aquafina": 7.0}}}, "GT": {"label": "1000907-G.T ROAD", "sdmName": "Aqeel Ahmed", "orders": 37, "packs": {"1000PET": 122.0, "1500AquF": 105.0, "1500PET": 86.0, "2000-6BT": 10.0, "200TetPk": 7.5833, "240Slice": 3.0, "240Sting": 25.0, "250Can": 18.0, "250RB": 57.0, "300Revive": 3.0, "300Sting": 10.0, "345PET": 93.0, "500AquF": 107.0, "500PET": 12.0, "500Sting": 12.0, "5LBulk": 11.0}, "pb": {"1000PET": {"7-UP": 10.0, "M.DEW": 73.0, "MIRINDA": 2.0, "PEPSI": 37.0}, "1500AquF": {"Aquafina": 105.0}, "1500PET": {"7-UP": 13.0, "M.DEW": 35.0, "MIRINDA": 3.0, "PEPSI": 35.0}, "2000-6BT": {"M.DEW": 10.0}, "200TetPk": {"S-M-JUICE": 7.5833}, "240Slice": {"S-M-JUICE": 3.0}, "240Sting": {"STING - BB": 25.0}, "250Can": {"7-UP": 4.0, "7-UP ZERO": 4.0, "M.DEW": 1.0, "MIRINDA": 1.0, "PEPSI": 3.0, "PEPSI Zero": 5.0}, "250RB": {"7-UP": 5.0, "M.DEW": 35.0, "PEPSI": 17.0}, "300Revive": {"LEMONADE TWIST": 2.0, "LYCHEE BURST": 1.0}, "300Sting": {"STING - BB": 10.0}, "345PET": {"7-UP": 12.0, "7-UP ZERO": 6.0, "7UP MINT": 3.0, "M.DEW": 29.0, "PEPSI": 43.0}, "500AquF": {"Aquafina": 107.0}, "500PET": {"7-UP": 1.0, "M.DEW": 5.0, "PEPSI": 6.0}, "500Sting": {"STING - BB": 12.0}, "5LBulk": {"Aquafina": 11.0}}}, "MB": {"label": "1000908-MAIN BAZAR", "sdmName": "Aqeel Ahmed", "orders": 26, "packs": {"1000PET": 43.0, "1500AquF": 1.0, "1500PET": 25.0, "2000-6BT": 4.0, "200TetPk": 2.1666, "240Slice": 6.0, "240Sting": 23.0, "250Can": 2.0, "250RB": 48.0, "300Revive": 3.0, "300Sting": 6.0, "345PET": 12.0, "500PET": 1.0, "500Sting": 2.0, "5LBulk": 3.0}, "pb": {"1000PET": {"7-UP": 8.0, "M.DEW": 22.0, "MIRINDA": 1.0, "PEPSI": 12.0}, "1500AquF": {"Aquafina": 1.0}, "1500PET": {"7-UP": 4.0, "M.DEW": 15.0, "PEPSI": 6.0}, "2000-6BT": {"M.DEW": 3.0, "PEPSI": 1.0}, "200TetPk": {"S-M-JUICE": 2.1666}, "240Slice": {"S-M-JUICE": 6.0}, "240Sting": {"STING - BB": 23.0}, "250Can": {"M.DEW": 1.0, "PEPSI": 1.0}, "250RB": {"7-UP": 3.0, "M.DEW": 33.0, "PEPSI": 12.0}, "300Revive": {"LEMONADE TWIST": 1.0, "LYCHEE BURST": 2.0}, "300Sting": {"STING - BB": 6.0}, "345PET": {"7-UP": 4.0, "M.DEW": 3.0, "PEPSI": 5.0}, "500PET": {"PEPSI": 1.0}, "500Sting": {"STING - BB": 2.0}, "5LBulk": {"Aquafina": 3.0}}}, "SR": {"label": "1000910-Sialkot Road", "sdmName": "Muhammad Hassan", "orders": 25, "packs": {"1000PET": 44.0, "1500AquF": 11.0, "1500PET": 23.0, "2000-6BT": 7.0, "200TetPk": 2.1667, "240Slice": 7.0, "240Sting": 30.0, "250RB": 38.0, "300Revive": 2.0, "300Sting": 9.0, "345PET": 25.0, "500AquF": 12.0, "500Sting": 8.0, "5LBulk": 4.0}, "pb": {"1000PET": {"7-UP": 1.0, "M.DEW": 36.0, "MIRINDA": 1.0, "PEPSI": 6.0}, "1500AquF": {"Aquafina": 11.0}, "1500PET": {"7-UP": 1.0, "M.DEW": 9.0, "PEPSI": 13.0}, "2000-6BT": {"M.DEW": 6.0, "PEPSI": 1.0}, "200TetPk": {"S-M-JUICE": 2.1667}, "240Slice": {"S-M-JUICE": 7.0}, "240Sting": {"STING - BB": 30.0}, "250RB": {"M.DEW": 32.0, "PEPSI": 6.0}, "300Revive": {"LYCHEE BURST": 2.0}, "300Sting": {"STING - BB": 9.0}, "345PET": {"7-UP": 3.0, "7-UP ZERO": 1.0, "M.DEW": 5.0, "MIRINDA": 1.0, "PEPSI": 15.0}, "500AquF": {"Aquafina": 12.0}, "500Sting": {"STING - BB": 8.0}, "5LBulk": {"Aquafina": 4.0}}}, "DR": {"label": "1001494-DASKA ROAD", "sdmName": "Muhammad Hassan", "orders": 30, "packs": {"1000PET": 30.0, "1000Tetra": 3.0, "1500AquF": 1.0, "1500PET": 14.0, "2000-6BT": 15.0, "240Slice": 4.0, "240Sting": 16.0, "250RB": 43.0, "300Sting": 8.0, "345PET": 23.0, "500AquF": 1.0, "500Sting": 5.0, "5LBulk": 6.0}, "pb": {"1000PET": {"7-UP": 4.0, "M.DEW": 16.0, "MIRINDA": 1.0, "PEPSI": 9.0}, "1000Tetra": {"S-M-JUICE": 3.0}, "1500AquF": {"Aquafina": 1.0}, "1500PET": {"7-UP": 2.0, "M.DEW": 9.0, "PEPSI": 3.0}, "2000-6BT": {"7-UP": 1.0, "M.DEW": 11.0, "PEPSI": 3.0}, "240Slice": {"S-M-JUICE": 4.0}, "240Sting": {"STING - BB": 16.0}, "250RB": {"7-UP": 1.0, "M.DEW": 36.0, "PEPSI": 6.0}, "300Sting": {"STING - BB": 8.0}, "345PET": {"7-UP": 1.0, "7-UP ZERO": 2.0, "M.DEW": 7.0, "MIRINDA": 3.0, "PEPSI": 10.0}, "500AquF": {"Aquafina": 1.0}, "500Sting": {"STING - BB": 5.0}, "5LBulk": {"Aquafina": 6.0}}}, "AA": {"label": "AALABAD", "sdmName": "Muhammad Hassan", "orders": 23, "packs": {"1000PET": 24.0, "1500AquF": 4.0, "1500PET": 10.0, "2000-6BT": 3.0, "200TetPk": 2.1667, "240Slice": 3.0, "240Sting": 48.0, "250RB": 51.0, "300Sting": 1.0833, "345PET": 9.0, "500AquF": 2.0, "500Sting": 4.0, "5LBulk": 7.0}, "pb": {"1000PET": {"7-UP": 2.0, "M.DEW": 18.0, "PEPSI": 4.0}, "1500AquF": {"Aquafina": 4.0}, "1500PET": {"7-UP": 1.0, "7UP MINT": 1.0, "M.DEW": 6.0, "PEPSI": 2.0}, "2000-6BT": {"M.DEW": 3.0}, "200TetPk": {"S-M-JUICE": 2.1667}, "240Slice": {"S-M-JUICE": 3.0}, "240Sting": {"STING - BB": 48.0}, "250RB": {"7-UP": 4.0, "M.DEW": 45.0, "PEPSI": 2.0}, "300Sting": {"STING - BB": 1.0833}, "345PET": {"7-UP": 1.0, "M.DEW": 6.0, "PEPSI": 2.0}, "500AquF": {"Aquafina": 2.0}, "500Sting": {"STING - BB": 4.0}, "5LBulk": {"Aquafina": 7.0}}}, "BH": {"label": "BHATIKY", "sdmName": "Aqeel Ahmed", "orders": 30, "packs": {"1000PET": 20.0, "1000Tetra": 1.0, "1500AquF": 4.0, "1500PET": 23.0, "240Slice": 3.0, "240Sting": 17.0, "250RB": 36.0, "300Revive": 1.0, "300Sting": 3.0, "345PET": 18.0, "500AquF": 6.0}, "pb": {"1000PET": {"M.DEW": 15.0, "PEPSI": 5.0}, "1000Tetra": {"S-M-JUICE": 1.0}, "1500AquF": {"Aquafina": 4.0}, "1500PET": {"7-UP": 1.0, "M.DEW": 19.0, "PEPSI": 3.0}, "240Slice": {"S-M-JUICE": 3.0}, "240Sting": {"STING - BB": 17.0}, "250RB": {"M.DEW": 32.0, "PEPSI": 4.0}, "300Revive": {"LYCHEE BURST": 1.0}, "300Sting": {"STING - BB": 3.0}, "345PET": {"7-UP": 1.0, "M.DEW": 8.0, "PEPSI": 9.0}, "500AquF": {"Aquafina": 6.0}}}, "CO": {"label": "Competition Route", "sdmName": "Muhammad Hassan", "orders": 19, "packs": {"1000PET": 10.0, "1500AquF": 4.0, "1500PET": 1.0, "2000-6BT": 6.0, "240Slice": 8.0, "240Sting": 22.0, "250RB": 40.0, "300Sting": 6.0, "345PET": 4.0, "500AquF": 4.0, "500Sting": 4.0}, "pb": {"1000PET": {"M.DEW": 9.0, "PEPSI": 1.0}, "1500AquF": {"Aquafina": 4.0}, "1500PET": {"PEPSI": 1.0}, "2000-6BT": {"M.DEW": 6.0}, "240Slice": {"S-M-JUICE": 8.0}, "240Sting": {"STING - BB": 22.0}, "250RB": {"M.DEW": 40.0}, "300Sting": {"STING - BB": 6.0}, "345PET": {"M.DEW": 3.0, "PEPSI": 1.0}, "500AquF": {"Aquafina": 4.0}, "500Sting": {"STING - BB": 4.0}}}};
+
+// R333 (Outlet Wise Sale) — route → cases / invoices / SDM  (replaced on every upload)
+const routeSale={"CR": {"label": "1000906-Circular Road", "sdmName": "Aqeel Ahmed", "cases": 5855.0, "invoices": 524}, "GT": {"label": "1000907-G.T ROAD", "sdmName": "Aqeel Ahmed", "cases": 9216.0, "invoices": 577}, "MB": {"label": "1000908-MAIN BAZAR", "sdmName": "Aqeel Ahmed", "cases": 3647.0, "invoices": 430}, "SR": {"label": "1000910-Sialkot Road", "sdmName": "Muhammad Hassan", "cases": 4092.0, "invoices": 409}, "X_1000912WHOLESALE": {"label": "1000912-Wholesale", "sdmName": "Aqeel Ahmed", "cases": 1000.0, "invoices": 1}, "X_1000933COUNTERSALE": {"label": "1000933-Countersale", "sdmName": "", "cases": 71.0, "invoices": 2}, "DR": {"label": "1001494-DASKA ROAD", "sdmName": "Muhammad Hassan", "cases": 3698.0, "invoices": 469}, "AA": {"label": "AALABAD", "sdmName": "Muhammad Hassan", "cases": 4595.0, "invoices": 435}, "BH": {"label": "BHATIKY", "sdmName": "Aqeel Ahmed", "cases": 3219.0, "invoices": 492}, "CO": {"label": "Competition Route", "sdmName": "Muhammad Hassan", "cases": 2766.0, "invoices": 256}};
+
+const colDefs = {callComp:'Call Completion %', strike:'Strike Rate %', skuOrder:'SKU', delVsOrd:'Order vs Delivery %', dropSize:'Drop Size', fullIn:'Full In %', totalSku:'Total SKUs', invBooked:'Inv. Booked', invDel:'Inv. Delivered'};
+
+// ═══════════════════ NAVIGATION ═══════════════════
+let cur='page-home', prev=null, compMode=false;
+const navMap={'page-home':'n-home','page-kpi':'n-kpi','page-booking':'n-booking','page-sale':'n-sale','page-compare':'n-compare','page-route':'n-route','page-pack':'n-pack'};
+const titles={
+  'page-home':['📊 DAR — Wazirabad','Daily Activities Reporting'],
+  'page-kpi':['🎯 KPI Report','SDM & PSR Wise — 06/12/2026'],
+  'page-booking':['📋 Booking Report','R331 — Order Data'],
+  'page-sale':['🚚 Sale / Delivery','R333 — 01/11/2026-19/11/2026'],
+  'page-compare':['⚖️ Comparison','Booking vs Delivery'],
+  'page-pjp':['🗂️ All PJP','R369 — Total Outlets'],
+  'page-route':['🗺️ Route Wise','Pack-wise Booking'],
+  'page-pack':['📦 Pack Wise','Select packs — booking & total'],
+};
+
+function goTo(id){
+  prev=cur;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(navMap[id])document.getElementById(navMap[id]).classList.add('active');
+  cur=id;window.scrollTo(0,0);
+  document.getElementById('backBtn').classList.toggle('show',id!=='page-home');
+  if(titles[id]){document.getElementById('hTitle').textContent=titles[id][0];document.getElementById('hSub').textContent=titles[id][1];}
+}
+function goBack(){goTo(prev&&prev!==cur?prev:'page-home')}
+
+// ═══════════════════ SHARE ═══════════════════
+function openShare(){document.getElementById('shareOverlay').classList.add('show')}
+function closeShare(e){if(!e||e.target===document.getElementById('shareOverlay'))document.getElementById('shareOverlay').classList.remove('show')}
+function shareAction(type){
+  document.getElementById('shareOverlay').classList.remove('show');
+  const msgs={screenshot:'📸 Screenshot lein aur share karein!',whatsapp:'💬 WhatsApp share ke liye link copy karein',link:'🔗 Link copy ho gaya!',pdf:'📄 Print/PDF ke liye Ctrl+P (ya browser menu) use karein',email:'📧 Email share karein',download:'💾 File download ho rahi hai',sms:'📱 SMS send karein',copy:'📋 Report text copy ho gaya!'};
+  if(type==='link'){try{navigator.clipboard.writeText(window.location.href)}catch(e){}}
+  if(type==='copy'){const txt=genShareText();try{navigator.clipboard.writeText(txt)}catch(e){}}
+  if(type==='whatsapp'){const txt=encodeURIComponent(genShareText());window.open('https://wa.me/?text='+txt,'_blank')}
+  if(type==='pdf'){window.print()}
+  showToast(msgs[type]||'Done!');
+}
+function genShareText(){
+  const b=bkgTotals(),s=saleTotals();
+  const a=b.sdm['Aqeel Ahmed']||{orders:0,cases:0},h=b.sdm['Muhammad Hassan']||{orders:0,cases:0};
+  return `📊 DAR Report — Wazirabad\nDate: ${new Date().toLocaleDateString()}\n\nBooking (R331): ${N(b.orders)} orders · ${N(b.cases)} cases\nAqeel Ahmed: ${N(a.orders)} orders · ${N(a.cases)} cases\nMuhammad Hassan: ${N(h.orders)} orders · ${N(h.cases)} cases\n\nSale (R333): ${N(s.cases)} cases · ${N(s.invoices)} invoices\n\n—Sent via DAR App`;
+}
+
+// ═══════════════════ KPI ═══════════════════
+function toggleComp(){
+  compMode=!compMode;
+  document.getElementById('compToggle').classList.toggle('on',compMode);
+  renderKPI();
+}
+
+document.querySelectorAll('.ck-label').forEach(lbl=>{
+  lbl.onclick=()=>{
+    lbl.classList.toggle('checked');
+    lbl.querySelector('.ck-box').textContent=lbl.classList.contains('checked')?'✓':'';
+    renderKPI();
+  };
+});
+
+let kpiViewType='all', kpiSDMFilter='all';
+function kpiFilter(btn,type){
+  document.querySelectorAll('#kpiFilterPills .fpb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  kpiViewType=type;
+  if(type==='aqeel'){kpiSDMFilter='Aqeel Ahmed';kpiViewType='psr';}
+  else if(type==='hassan'){kpiSDMFilter='Muhammad Hassan';kpiViewType='psr';}
+  else{kpiSDMFilter='all';}
+  document.getElementById('kpi-sdm-wrap').style.display=(kpiViewType==='psr'?'none':'block');
+  document.getElementById('kpi-psr-wrap').style.display=(kpiViewType==='sdm'?'none':'block');
+  renderKPI();
+}
+
+// SDM color
+function sdmColor(sdm){return sdm==='Aqeel Ahmed'?'var(--blue)':'var(--green)'}
+function sdmBadge(sdm){return sdm==='Aqeel Ahmed'?'b-blue':'b-grn'}
+
+function renderKPI(){
+  if(!UP.kpi){document.getElementById('sdmTbl').innerHTML='';document.getElementById('psrTbl').innerHTML='';return;}
+  const allChecked=[...document.querySelectorAll('.ck-label.checked')].map(l=>l.dataset.col);
+  const cols=allChecked.filter(c=>c!=='sdmCol'); // exclude sdmCol from data columns
+  const rows = compMode ? kpiData.filter(r=>r.comp) : kpiData;
+
+  // SDM Table
+  const sdms=[...new Set(rows.map(r=>r.sdm))];
+  let hdr='<thead><tr><th>SDM</th><th>Routes</th>';
+  cols.forEach(c=>hdr+=`<th style="text-align:center">${colDefs[c]||c}</th>`);
+  hdr+='</tr></thead><tbody>';
+  sdms.forEach(s=>{
+    const rr=rows.filter(r=>r.sdm===s);
+    if(!rr.length)return;
+    const nonComp=rr.filter(r=>!r.comp);
+    const avg=k=>{if(!nonComp.length)return 0;return nonComp.reduce((a,r)=>a+(Number(r[k])||0),0)/nonComp.length;};
+    hdr+=`<tr><td style="font-weight:700">${s}</td><td style="font-weight:600;text-align:center">${rr.length}</td>`;
+    cols.filter(c=>c!=='sdmCol').forEach(c=>{
+      const v=avg(c);
+      const disp=['callComp','delVsOrd','fullIn','strike'].includes(c)?`${Math.round(v)}%`:Number.isInteger(v)?String(v):v.toFixed(1);
+      hdr+=`<td style="font-weight:600;text-align:center">${disp}</td>`;
+    });
+    hdr+='</tr>';
+  });
+  hdr+='</tbody>';
+  document.getElementById('sdmTbl').innerHTML=hdr;
+
+  // PSR Table — filter by SDM if selected, SDM col only if checkbox ON
+  const showSDMCol = document.getElementById('sdmColToggle')?.classList.contains('checked');
+  let psrRows = rows;
+  if(kpiSDMFilter!=='all') psrRows=rows.filter(r=>r.sdm===kpiSDMFilter);
+
+  // Competition route rows show every selected column, same as other routes
+  let ph='<thead><tr><th>Route</th><th>PSR</th>';
+  if(showSDMCol) ph+='<th>SDM</th>';
+  cols.forEach(c=>ph+=`<th>${colDefs[c]}</th>`);
+  ph+='</tr></thead><tbody>';
+
+  psrRows.forEach(r=>{
+    ph+=`<tr>
+      <td style="font-weight:700;font-size:11px">${cleanLabel(r.pjp)}</td>
+      <td style="font-size:11px;color:var(--mid)">${r.psr}</td>`;
+    if(showSDMCol) ph+=`<td style="font-size:11px;font-weight:600">${r.sdm}</td>`;
+    cols.forEach(c=>{
+      const v=r[c];
+      const disp=['callComp','delVsOrd','fullIn','strike'].includes(c)?`${Math.round(v)}%`:typeof v==='number'?(c==='skuOrder'?v.toFixed(1):Math.round(v)):v;
+      const thrEl=document.getElementById('thr-'+c);
+      const thrVal=thrEl?parseFloat(thrEl.value):null;
+      const isBelowThr = thrVal!==null && typeof v==='number' && (c==='skuOrder'?v:Math.round(v)) < thrVal;
+      const cellStyle=isBelowThr
+        ? 'font-weight:700;text-align:center;background:#fff5f5;color:#b91c1c;border-radius:4px'
+        : 'font-weight:600;text-align:center';
+      ph+=`<td style="${cellStyle}">${disp}</td>`;
+    });
+    ph+='</tr>';
+  });
+
+  // Avg row (exclude competition from avg)
+  const nonCompRows=psrRows.filter(r=>!r.comp);
+  const colspan=showSDMCol?3:2;
+  ph+=`<tr class="total-row"><td colspan="${colspan}" style="font-weight:700">AVG (excl. Comp)</td>`;
+  cols.forEach(c=>{
+    const m=nonCompRows.length?nonCompRows.reduce((a,r)=>a+r[c],0)/nonCompRows.length:0;const avg=c==='skuOrder'?m:Math.round(m);
+    const disp=['callComp','delVsOrd','fullIn','strike'].includes(c)?`${avg}%`:c==='skuOrder'?avg.toFixed(1):String(avg);
+    ph+=`<td style="font-weight:700;text-align:center">${disp}</td>`;
+  });
+  ph+='</tr></tbody>';
+  document.getElementById('psrTbl').innerHTML=ph;
+}
+
+// ═══════════════════ SHARED HELPERS ═══════════════════
+const MAIN_IDS=['GT','CR','MB','BH','AA','DR','SR','CO'];
+const SDM_NAMES={aqeel:'Aqeel Ahmed',hassan:'Muhammad Hassan'};
+const N=n=>Math.round(n||0).toLocaleString('en-US');
+const sumPacks=rp=>Object.values(rp.packs).reduce((a,v)=>a+v,0);
+function orderedIds(obj){const ks=Object.keys(obj);return MAIN_IDS.filter(k=>ks.includes(k)).concat(ks.filter(k=>!MAIN_IDS.includes(k)));}
+function sdmOfId(id){return (routePacks[id]&&routePacks[id].sdmName)||(routeSale[id]&&routeSale[id].sdmName)||'';}
+function idsBySDM(ids,f){return f==='all'?ids:ids.filter(id=>sdmOfId(id)===SDM_NAMES[f]);}
+function psrOf(id){const k=kpiData.find(x=>x.id===id);return (k&&k.psr&&k.psr!=='—')?k.psr:'—';}
+function labelOf(id){return (routePacks[id]&&routePacks[id].label)||(routeSale[id]&&routeSale[id].label)||id;}
+function cleanLabel(lbl){return String(lbl||'').replace(/^\s*\d{5,8}\s*-\s*/,'').trim();}
+function esc(s){return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function allRouteIds(){return orderedIds(Object.assign({},routePacks,routeSale));}
+
+function bkgTotals(){
+  const t={orders:0,cases:0,sdm:{}};
+  Object.keys(routePacks).forEach(id=>{
+    const rp=routePacks[id],c=sumPacks(rp),s=rp.sdmName||'';
+    t.orders+=rp.orders||0;t.cases+=c;
+    const x=t.sdm[s]||(t.sdm[s]={orders:0,cases:0,routes:[]});
+    x.orders+=rp.orders||0;x.cases+=c;x.routes.push(id);
+  });
+  return t;
+}
+function saleTotals(){
+  const t={invoices:0,cases:0,sdm:{}};
+  Object.keys(routeSale).forEach(id=>{
+    const rs=routeSale[id],s=rs.sdmName||'';
+    t.invoices+=rs.invoices||0;t.cases+=rs.cases||0;
+    const x=t.sdm[s]||(t.sdm[s]={invoices:0,cases:0});
+    x.invoices+=rs.invoices||0;x.cases+=rs.cases||0;
+  });
+  return t;
+}
+function box(num,label,sub,cls,color){
+  return `<div class="ds ${cls||''}"><div class="ds-num" style="color:${color||'var(--blue)'};font-size:20px">${num}</div><div class="ds-lbl">${label}</div>${sub?`<div class="ds-sub">${sub}</div>`:''}</div>`;
+}
+
+// ═══════════════════ HOME ═══════════════════
+function renderHome(){
+  document.getElementById('homeStats').innerHTML='';
+  const hasAny=UP.booking||UP.sale;
+  const b=bkgTotals();
+  const nm=['Aqeel Ahmed','Muhammad Hassan'],cl=['aqeel','hassan'];
+  document.getElementById('homeSDM').innerHTML=nm.map((n,i)=>{
+    const x=(hasAny&&b.sdm[n])||{orders:0,cases:0,routes:[]};
+    const routes=UP.booking?x.routes:[];
+    const col=i?'var(--green)':'var(--blue)';
+    return `<div class="sdm-card ${cl[i]}"><div class="sdm-name" style="color:${col}">${n}</div><div class="sdm-num" style="color:${col}">${N(x.orders)}</div><div class="sdm-stat">Orders · ${N(x.cases)} Cases</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${routes.map(id=>`<span class="bdg ${i?'b-grn':'b-blue'}" style="font-size:9px">${cleanLabel(labelOf(id))}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+
+
+// ═══════════════════ ALL PJP (R369) — total outlets per sales officer ═══════════════════
+let PJP_AGG={total:0,yes:0,no:0,sdm:{},routes:[]};
+function pjpSdmName(raw){
+  const t=(raw==null?'':String(raw)).trim();
+  const u=t.toUpperCase();
+  if(!t||u==='NULL') return '';
+  if(u.includes('AQEEL')) return 'Aqeel Ahmed';
+  if(u.includes('HASSAN')) return 'Muhammad Hassan';
+  return t;
+}
+function aggPjp(sg){
+  const rows=gridToObjects(sg);
+  if(!rows.length) return null;
+  const hd=sg.heads;
+  const idCol=pickCol(hd,['OUTLET_ID','OUTLET ID']);
+  const routeCol=pickCol(hd,['ROUTE_NAME','ROUTE NAME']);
+  const sdmCol=pickCol(hd,['SDM/SDO/SDS_NAME','SDM NAME','SDM','SALES OFFICER']);
+  const opCol=pickCol(hd,['OPERATIONAL']);
+  if(!idCol||!opCol) return null;
+  // one entry per outlet (whole sheet). Outlet counts as Active (Yes) if any of its rows says Yes
+  const outlets={};
+  rows.forEach(r=>{
+    const id=String(r[idCol]==null?'':r[idCol]).replace(/\.0+$/,'').trim();
+    if(!id) return;
+    const rn=(String(r[routeCol]==null?'':r[routeCol]).trim()||'Route nahi');
+    const key=rn+'#'+id;
+    const o=outlets[key]||(outlets[key]={route:rn,sdm:pjpSdmName(r[sdmCol]),yes:false});
+    if(!o.sdm) o.sdm=pjpSdmName(r[sdmCol]);
+    if(String(r[opCol]==null?'':r[opCol]).trim().toLowerCase()==='yes') o.yes=true;
+  });
+  const routes={}, sdm={};
+  let total=0,yes=0,no=0;
+  // Only the app's 8 routes (Aqeel: GT, Circular, Main Bazar, Bhatiky; Hassan: Aalabad, Daska, Sialkot, Competition)
+  Object.values(outlets).forEach(o=>{
+    const rid=matchRouteId(o.route);
+    if(!rid||!MAIN_IDS.includes(rid)) return;
+    total++; if(o.yes) yes++; else no++;
+    const R=routes[o.route]||(routes[o.route]={route:o.route,sdm:o.sdm,total:0,yes:0,no:0});
+    R.total++; if(o.yes) R.yes++; else R.no++;
+    if(o.sdm){const S=sdm[o.sdm]||(sdm[o.sdm]={total:0,yes:0,no:0}); S.total++; if(o.yes) S.yes++; else S.no++;}
+  });
+  return {total:total,yes:yes,no:no,sdm:sdm,routes:Object.values(routes).sort((x,y)=>y.total-x.total)};
+}
+function applyPjp(agg){ PJP_AGG=agg; }
+function renderPjp(){
+  const el=document.getElementById('pjpStats'); if(!el) return;
+  const wrap=document.getElementById('pjpSdmWrap');
+  const a=UP.pjp?PJP_AGG:{total:0,yes:0,no:0,sdm:{},routes:[]};
+  const s1=a.sdm['Aqeel Ahmed']||{total:0,yes:0,no:0};
+  const s2=a.sdm['Muhammad Hassan']||{total:0,yes:0,no:0};
+  el.innerHTML=
+    box(N(s1.yes),'Aqeel Ahmed — Active Outlets','','c-blue','var(--blue)')+
+    box(N(s2.yes),'Muhammad Hassan — Active Outlets','','c-green','var(--green)')+
+    box(N(a.total),'Total Outlets','','c-amber','var(--amber)')+
+    box(N(a.yes),'Active (Operational Yes)','','c-green','var(--green)')+
+    box(N(a.no),'Non Active (Operational No)','','c-purple','var(--purple)');
+  if(!wrap) return;
+  if(!UP.pjp){wrap.innerHTML='';return;}
+  const cell='padding:8px 8px;text-align:center;font-size:12px;border-bottom:1px solid var(--bdr)';
+  const head='font-size:12px;font-weight:800;margin:14px 0 6px';
+  const block=(name,color,col,useActive)=>{
+    const rs=a.routes.filter(r=>r.sdm===name);
+    const sum=s=>s[name]||{total:0,yes:0,no:0};
+    const o=sum(a.sdm);
+    const colHead=useActive?'Active Outlets':'Total Outlets';
+    let h=`<div class="st" style="margin-top:12px;color:${color}">${name} — Routes</div>`;
+    h+=`<div class="tw"><table class="dt"><thead><tr><th>Route</th><th style="text-align:center">${colHead}</th></tr></thead><tbody>`;
+    if(!rs.length) h+=`<tr><td colspan="2" style="text-align:center;color:var(--mid)">Is sales officer ka route data nahi</td></tr>`;
+    rs.forEach(r=>{
+      const v=useActive?r.yes:r.total;
+      h+=`<tr><td style="font-weight:700;font-size:11px">${esc(r.route)}</td><td style="${cell};font-weight:700;color:#000">${N(v)}</td></tr>`;
+    });
+    h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="text-align:center;font-weight:900">${N(useActive?rs.reduce((x,r)=>x+r.yes,0):rs.reduce((x,r)=>x+r.total,0))}</td></tr></tbody></table></div>`;
+    h+=`<div style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.7">
+      <div>${name} ke total outlets: ${N(o.total)}</div>
+      <div>${name} ke active outlets: ${N(o.yes)}</div></div>`;
+    return h;
+  };
+  let out=block('Aqeel Ahmed','var(--blue)',true,true)+block('Muhammad Hassan','var(--green)',false,false);
+  out+=`<div class="st" style="margin-top:16px">Total Outlets</div>
+    <div style="font-size:12px;font-weight:700;line-height:1.7">
+      <div>Total outlets — Active: ${N(a.yes)}</div>
+      <div>Total outlets — Non Active: ${N(a.no)}</div></div>`;
+  wrap.innerHTML=out;
+}
+
+// ═══════════════════ BOOKING TABLE (R331) ═══════════════════
+function renderBkgStats(){
+  if(!UP.booking){document.getElementById('bkgStats').innerHTML='';return;}
+  const t=bkgTotals(),a=t.sdm['Aqeel Ahmed']||{orders:0,cases:0},h=t.sdm['Muhammad Hassan']||{orders:0,cases:0};
+  document.getElementById('bkgStats').innerHTML=
+    box(N(t.orders),'Total Orders','','c-blue','var(--blue)')+
+    box(N(t.cases),'Total Cases','','c-green','var(--green)')+
+    box(N(a.orders),'Aqeel Ahmed — Orders',N(a.cases)+' Cases','c-blue','var(--blue)')+
+    box(N(h.orders),'Muhammad Hassan — Orders',N(h.cases)+' Cases','c-green','var(--green)');
+}
+function renderBooking(){
+  renderBkgStats();
+  if(!UP.booking){document.getElementById('bkgTbl').innerHTML='';return;}
+  const ids=idsBySDM(orderedIds(routePacks),bkgSDMFilter);
+  let h='<thead><tr><th>Route</th><th>PSR</th><th style="text-align:center">Orders</th><th style="text-align:center">Cases</th></tr></thead><tbody>';
+  let to=0,tc=0;
+  ids.forEach(id=>{
+    const rp=routePacks[id],c=sumPacks(rp);to+=rp.orders||0;tc+=c;
+    h+=`<tr><td style="font-weight:700;font-size:12px">${cleanLabel(rp.label)}</td><td style="font-size:11px;color:var(--mid)">${psrOf(id)}</td><td style="font-weight:600;text-align:center">${N(rp.orders)}</td><td style="font-weight:700;text-align:center;color:var(--blue)">${N(c)}</td></tr>`;
+  });
+  h+=`<tr class="total-row"><td colspan="2" style="font-weight:700">TOTAL</td><td style="font-weight:700;text-align:center">${N(to)}</td><td style="font-weight:700;text-align:center">${N(tc)}</td></tr></tbody>`;
+  document.getElementById('bkgTbl').innerHTML=h;
+}
+
+// ═══════════════════ SALE TABLE (R333) ═══════════════════
+function renderSale(){
+  if(!UP.sale){document.getElementById('saleStats').innerHTML='';document.getElementById('saleTbl').innerHTML='';return;}
+  const t=saleTotals();
+  document.getElementById('saleStats').innerHTML=
+    box(N(t.cases),'📦 Total Cases','','c-blue','var(--blue)')+
+    box(N(t.invoices),'✅ Invoices Delivered','','c-green','var(--green)');
+  const ids=idsBySDM(orderedIds(routeSale),saleSDMFilter);
+  const thr=parseInt(document.getElementById('saleThr')?.value)||200;
+  let h='<thead><tr><th>Route</th><th>PSR</th><th style="text-align:center">Cases</th><th style="text-align:center">Invoices</th></tr></thead><tbody>';
+  let tc=0,ti=0;
+  ids.forEach(id=>{
+    const s=routeSale[id];tc+=s.cases;ti+=s.invoices||0;
+    const red=Math.round(s.cases)<thr;
+    h+=`<tr style="${red?'background:#fff5f5':''}"><td style="font-weight:700;font-size:12px">${cleanLabel(s.label)}</td><td style="font-size:11px;color:var(--mid)">${psrOf(id)}</td><td style="text-align:center;${red?'font-weight:800;color:#b91c1c':'font-weight:700;color:var(--blue)'}">${N(s.cases)}</td><td style="text-align:center;font-weight:600">${N(s.invoices)}</td></tr>`;
+  });
+  h+=`<tr class="total-row"><td colspan="2" style="font-weight:700">TOTAL</td><td style="font-weight:700;text-align:center">${N(tc)}</td><td style="font-weight:700;text-align:center">${N(ti)}</td></tr></tbody>`;
+  document.getElementById('saleTbl').innerHTML=h;
+}
+
+// ═══════════════════ COMPARISON ═══════════════════
+function cmpData(ids){
+  let booked=0,sold=0,orders=0,inv=0;
+  ids.forEach(id=>{
+    if(routePacks[id]){booked+=sumPacks(routePacks[id]);orders+=routePacks[id].orders||0;}
+    if(routeSale[id]){sold+=routeSale[id].cases||0;inv+=routeSale[id].invoices||0;}
+  });
+  return {booked,sold,orders,inv,ret:Math.max(0,booked-sold),rate:booked>0?Math.round(sold/booked*100):null};
+}
+function renderCompare(){
+  if(!UP.booking&&!UP.sale){document.getElementById('cmpStats').innerHTML='';document.getElementById('cmpBars').innerHTML='';document.getElementById('cmpTbl').innerHTML='';return;}
+  const all=allRouteIds(),ids=idsBySDM(all,cmpSDMFilter),d=cmpData(ids);
+  document.getElementById('cmpStats').innerHTML=
+    box(N(d.ret),'🔄 Return (Cases)','','','var(--red)')+
+    box(d.rate===null?'—':d.rate+'%','⚡ Delivery Rate','','','var(--amber)');
+
+  const sdms=[{name:'Aqeel Ahmed',color:'var(--blue)'},{name:'Muhammad Hassan',color:'var(--green)'}]
+    .filter(s=>cmpSDMFilter==='all'||SDM_NAMES[cmpSDMFilter]===s.name);
+  document.getElementById('cmpBars').innerHTML=sdms.map(s=>{
+    const x=cmpData(all.filter(id=>sdmOfId(id)===s.name));
+    const w=Math.min(x.rate||0,100);
+    return `<div class="cmp-bar-wrap">
+      <div class="cmp-label"><span style="font-weight:700;color:${s.color}">${s.name}</span></div>
+      <div class="cmp-bars"><div class="cmp-seg" style="width:${w}%;background:${s.color}">${x.rate===null?'—':x.rate+'%'}</div><div class="cmp-seg" style="width:${100-w}%;background:#fca5a5">${N(x.ret)}</div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mid);margin-top:3px"><span>🔄 Return: ${N(x.ret)}</span></div>
+    </div>`;
+  }).join('');
+
+  let h='<thead><tr><th>Route</th><th style="text-align:center">Booked</th><th style="text-align:center">Delivered</th><th style="text-align:center">Return</th><th style="text-align:center">Rate</th></tr></thead><tbody>';
+  ids.forEach(id=>{
+    const x=cmpData([id]);
+    h+=`<tr><td style="font-weight:700;font-size:11px">${cleanLabel(labelOf(id))}</td><td style="text-align:center;font-weight:600;color:var(--blue)">${N(x.booked)}</td><td style="text-align:center;font-weight:600;color:var(--green)">${N(x.sold)}</td><td style="text-align:center;font-weight:600">${N(x.ret)}</td><td style="text-align:center;font-weight:600">${x.rate===null?'—':x.rate+'%'}</td></tr>`;
+  });
+  document.getElementById('cmpTbl').innerHTML=h;
+}
+
+// ═══════════════════ ROUTE PIVOT TABLE ═══════════════════
+let curRoute='all';
+function routeFilter(btn,route){
+  document.querySelectorAll('#routeFilters .fpb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  curRoute=route;
+  renderRoutePivot();
+}
+function renderRoutePivot(){
+  renderNewFormat();
+  renderSaleReport();
+  if(!UP.booking){document.getElementById('routeTableWrap').innerHTML='';return;}
+  const wrap=document.getElementById('routeTableWrap');
+  const filtered=idsBySDM(orderedIds(routePacks),routeSDMFilter);
+  const single=(curRoute!=='all'&&filtered.includes(curRoute));
+  const toShow=single?[curRoute]:filtered;
+  if(!toShow.length){wrap.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">Koi data nahi — R331 file upload karein</div>';return;}
+  const pt={};
+  toShow.forEach(id=>Object.entries(routePacks[id].packs).forEach(([pk,v])=>{if(v>0)pt[pk]=(pt[pk]||0)+v;}));
+  const allPacks=Object.keys(pt).sort((a,b)=>pt[b]-pt[a]);
+  const cell='padding:7px 9px;text-align:center;font-size:12px';
+  if(!single){
+    let h=`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr>
+      <th style="${cell};text-align:left;min-width:120px;font-weight:700">Route / PJP</th><th style="${cell};font-weight:700">PSR</th>
+      ${allPacks.map(pk=>`<th style="${cell};font-weight:700;white-space:nowrap">${pk}</th>`).join('')}
+      <th style="${cell};font-weight:800">Grand Total</th></tr></thead><tbody>`;
+    toShow.forEach(id=>{
+      const rp=routePacks[id];
+      h+=`<tr><td style="${cell};text-align:left;font-weight:700;font-size:11px">${cleanLabel(rp.label)}</td><td style="${cell};font-size:10px;color:var(--mid);font-weight:600">${psrOf(id)}</td>`;
+      allPacks.forEach(pk=>{const v=rp.packs[pk]||0;const ok=Math.round(v)>0;h+=`<td style="${cell};font-weight:${ok?700:400};color:${ok?'var(--blue)':'var(--mid)'}">${ok?N(v):'—'}</td>`;});
+      h+=`<td style="${cell};font-weight:800;color:var(--blue)">${N(sumPacks(rp))}</td></tr>`;
+    });
+    const gt=toShow.reduce((a,id)=>a+sumPacks(routePacks[id]),0);
+    h+=`<tr class="total-row"><td style="${cell};text-align:left;font-weight:800" colspan="2">Grand Total</td>${allPacks.map(pk=>`<td style="${cell};font-weight:800">${N(pt[pk])}</td>`).join('')}<td style="${cell};font-weight:900;font-size:14px">${N(gt)}</td></tr></tbody></table></div>`;
+    wrap.innerHTML=h;
+  } else {
+    const id=curRoute,rp=routePacks[id],tot=sumPacks(rp),c2='padding:9px 12px;text-align:center;font-size:12px';
+    let h=`<div style="background:#fff;overflow:hidden">
+      <div style="background:#dbeafe;padding:12px 14px;color:#000;border-bottom:1.5px solid #000"><div style="font-size:15px;font-weight:800">${cleanLabel(rp.label)}</div>
+      <div style="font-size:11px;margin-top:3px">PSR: ${psrOf(id)} &nbsp;|&nbsp; Total Booking: ${N(tot)} cases</div></div>
+      <div style="overflow-x:auto"><table><thead><tr><th style="${c2};text-align:left;min-width:130px">Pack</th><th style="${c2}">Booking Cases</th><th style="${c2}">Grand Total</th></tr></thead><tbody>`;
+    allPacks.forEach(pk=>{const v=rp.packs[pk]||0;if(Math.round(v)<=0)return;
+      h+=`<tr><td style="${c2};text-align:left;font-weight:600">${pk}</td><td style="${c2};font-weight:700;color:var(--blue)">${N(v)}</td><td style="${c2};font-weight:700;color:var(--blue)">${N(v)}</td></tr>`;});
+    h+=`<tr class="total-row"><td style="${c2};text-align:left;font-weight:800;font-size:13px">Grand Total</td><td style="${c2};font-weight:900;font-size:14px">${N(tot)}</td><td style="${c2};font-weight:900;font-size:14px">${N(tot)}</td></tr></tbody></table></div></div>`;
+    wrap.innerHTML=h;
+  }
+}
+
+// ═══════════════════ PACK WISE PAGE ═══════════════════
+// Selection rules: nothing checked = show everything. Brand alone works; pack is optional.
+// Brand checked + pack checked = that brand's sale, only for those packs.
+const packSel=new Set(), brandSel=new Set();
+let lastPacks=[], lastBrands=[];
+function pwData(){
+  const ids=idsBySDM(orderedIds(routePacks),packSDMFilter);
+  const prods=productsForRoutes(ids);
+  const packTot={}, brandTot={};
+  prods.forEach(p=>{packTot[p.pack]=(packTot[p.pack]||0)+prodTot(p); brandTot[p.brand]=(brandTot[p.brand]||0)+prodTot(p);});
+  const packs=Object.keys(packTot).sort((a,b)=>packTot[b]-packTot[a]);
+  const brands=Object.keys(brandTot).sort((a,b)=>brandTot[b]-brandTot[a]);
+  return {ids,prods,packs,brands};
+}
+function renderPack(){
+  if(!UP.booking){['packChecks','brandChecks','selSaleTbl','packTbl','brandTbl','packRouteTbl'].forEach(id=>{document.getElementById(id).innerHTML='';});document.getElementById('brandNote').textContent='';return;}
+  const {ids,prods,packs,brands}=pwData();
+  const box=(kind,val,on)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${esc(val)}" onclick="pwToggle(this)"><div class="ck-box">${on?'✓':''}</div>${esc(val)}</label>`;
+  document.getElementById('packChecks').innerHTML=packs.map(pk=>box('pack',pk,packSel.has(pk))).join('')||'<div class="up-txt">Koi pack data nahi — R331 file upload karein</div>';
+  document.getElementById('brandChecks').innerHTML=brands.map(b=>box('brand',b,brandSel.has(b))).join('')||'<div class="up-txt">Brand data nahi — R331 file upload karein</div>';
+  lastPacks=packs; lastBrands=brands;
+
+  // Every selected item is shown on its own: brand = that brand's total, pack = that pack's total (all brands)
+  const bOrder=brands.filter(b=>brandSel.has(b));
+  const pOrder=packs.filter(pk=>packSel.has(pk));
+  const hasSel=bOrder.length>0||pOrder.length>0;
+  const bTot=b=>prods.filter(p=>p.brand===b).reduce((a,p)=>a+prodTot(p),0);
+  const pTot=pk=>prods.filter(p=>p.pack===pk).reduce((a,p)=>a+prodTot(p),0);
+  const inSel=p=>brandSel.has(p.brand)||packSel.has(p.pack);
+  const unionTot=prods.filter(inSel).reduce((a,p)=>a+prodTot(p),0);
+  const allTotal=prods.reduce((a,p)=>a+prodTot(p),0);
+  const rowH=(name,v,bold)=>`<tr><td style="font-weight:${bold?800:700}">${esc(name)}</td><td style="text-align:center;font-weight:${bold?800:700};color:#000">${N(v)}</td></tr>`;
+
+  // 1. Selected Sale: brands, then packs, then Total Sale
+  let sh='<thead><tr><th>Brand / Pack</th><th style="text-align:center">Sale (Cases)</th></tr></thead><tbody>';
+  if(!hasSel){
+    sh+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Upar se brand ya pack check karein</td></tr>';
+  } else {
+    bOrder.forEach(b=>{sh+=rowH(b,bTot(b),true);});
+    pOrder.forEach(pk=>{sh+=rowH('Pack: '+packLabel(pk),pTot(pk),false);});
+    sh+=`<tr class="total-row"><td style="font-weight:800">Total Sale</td><td style="text-align:center;font-weight:900;color:#000">${N(unionTot)}</td></tr>`;
+  }
+  document.getElementById('selSaleTbl').innerHTML=sh+'</tbody>';
+
+  // 2. Pack table: selected packs, or all packs when none is checked
+  const showPacks=pOrder.length?pOrder:packs;
+  let h='<thead><tr><th>Pack</th><th style="text-align:center">Booking (Cases)</th></tr></thead><tbody>';
+  showPacks.forEach(pk=>{h+=rowH(packLabel(pk),pTot(pk),false);});
+  const showPackSum=showPacks.reduce((a,pk)=>a+pTot(pk),0);
+  h+=`<tr class="total-row"><td style="font-weight:800">Selected Total</td><td style="text-align:center;font-weight:800">${N(showPackSum)}</td></tr>`;
+  h+=`<tr class="total-row"><td style="font-weight:800">Total Booking (All Packs)</td><td style="text-align:center;font-weight:800">${N(allTotal)}</td></tr></tbody>`;
+  document.getElementById('packTbl').innerHTML=h;
+
+  // 3. Brand table: selected brands, or all brands when none is checked
+  const showBrands=bOrder.length?bOrder:brands;
+  document.getElementById('brandNote').textContent=bOrder.length?'Selected brands':'Sab brands ki booking';
+  h='<thead><tr><th>Brand</th><th style="text-align:center">Booking (Cases)</th></tr></thead><tbody>';
+  showBrands.forEach(b=>{h+=rowH(b,bTot(b),false);});
+  const showBrandSum=showBrands.reduce((a,b)=>a+bTot(b),0);
+  h+=`<tr class="total-row"><td style="font-weight:800">Selected Total</td><td style="text-align:center;font-weight:800">${N(showBrandSum)}</td></tr>`;
+  h+=`<tr class="total-row"><td style="font-weight:800">Total Booking (All Brands)</td><td style="text-align:center;font-weight:800">${N(allTotal)}</td></tr></tbody>`;
+  document.getElementById('brandTbl').innerHTML=h;
+
+  // 4. Route table: selected brands first, then selected packs; one column each
+  const el=document.getElementById('packRouteTbl');
+  if(!ids.length){el.innerHTML='<tbody><tr><td style="text-align:center;color:var(--mid)">Koi data nahi</td></tr></tbody>';return;}
+  const cols=hasSel?[...bOrder.map(b=>({kind:'brand',key:b,label:b})),...pOrder.map(pk=>({kind:'pack',key:pk,label:'Pack: '+packLabel(pk)}))]
+                    :packs.map(pk=>({kind:'pack',key:pk,label:packLabel(pk)}));
+  const cellVal=(c,rid)=>prods.filter(p=>c.kind==='brand'?p.brand===c.key:p.pack===c.key).reduce((a,p)=>a+(p.vals[rid]||0),0);
+  const rowTot=rid=>prods.filter(p=>!hasSel||inSel(p)).reduce((a,p)=>a+(p.vals[rid]||0),0);
+  const colTot=cols.map(()=>0); let grand=0;
+  let rh='<thead><tr><th>Route / PJP</th><th>PSR</th>'+cols.map(c=>`<th style="text-align:center">${esc(c.label)}</th>`).join('')+'<th style="text-align:center">Route Total</th></tr></thead><tbody>';
+  ids.forEach(rid=>{
+    const rp=routePacks[rid]; const rt=rowTot(rid); grand+=rt;
+    rh+=`<tr><td style="font-weight:700;font-size:11px">${cleanLabel(rp.label)}</td><td style="font-size:10px;color:var(--mid);font-weight:600">${psrOf(rid)}</td>`;
+    cols.forEach((c,ci)=>{const v=cellVal(c,rid); colTot[ci]+=v; const ok=Math.round(v)>0;
+      rh+=`<td style="text-align:center;font-weight:${ok?700:400};color:${ok?'#000':'var(--mid)'}">${ok?N(v):'—'}</td>`;});
+    rh+=`<td style="text-align:center;font-weight:800;color:#000">${N(rt)}</td></tr>`;
+  });
+  rh+=`<tr class="total-row"><td colspan="2" style="font-weight:800">Total Sale</td>${colTot.map(v=>`<td style="text-align:center;font-weight:800">${N(v)}</td>`).join('')}<td style="text-align:center;font-weight:900">${N(grand)}</td></tr></tbody>`;
+  el.innerHTML=rh;
+}
+function packLabel(pk){
+  const n=parseInt(pk,10); const rest=String(pk).replace(/^[\d-]+/,'').trim();
+  if(/LBulk/.test(pk)) return n+' L Bulk';
+  if(!isNaN(n)){ const size=n>=1000?(n/1000)+' L':n+' ml'; return size+(rest?' '+rest:''); }
+  return pk;
+}
+function pwToggle(el){
+  const set=el.dataset.kind==='brand'?brandSel:packSel;
+  const v=el.dataset.val;
+  if(set.has(v)) set.delete(v); else set.add(v);
+  renderPack();
+}
+function packAll(on){ if(on) packSel.clear(); else packSel.clear(); renderPack(); }
+function brandAll(on){ brandSel.clear(); renderPack(); }
+
+// ===== PRODUCTS (brand + pack) from routePacks.pb — same source as Pack Wise page =====
+function routeIdsForReport(){
+  const filtered=idsBySDM(orderedIds(routePacks),routeSDMFilter);
+  const single=(curRoute!=='all'&&filtered.includes(curRoute));
+  return single?[curRoute]:filtered;
+}
+function productsForRoutes(ids){
+  const map={};
+  ids.forEach(rid=>{
+    const rp=routePacks[rid]; const pb=rp.pb||{};
+    Object.keys(rp.packs).forEach(pk=>{
+      const brandsOfPack=pb[pk]||{'Unassigned':rp.packs[pk]};
+      Object.entries(brandsOfPack).forEach(([br,v])=>{
+        const id=br+' | '+pk;
+        if(!map[id]) map[id]={id:id,brand:br,pack:pk,vals:{}};
+        map[id].vals[rid]=(map[id].vals[rid]||0)+(Number(v)||0);
+      });
+    });
+  });
+  return Object.values(map).sort((a,b)=>prodTot(b)-prodTot(a));
+}
+function prodTot(p){return Object.values(p.vals).reduce((a,b)=>a+b,0);}
+function srPackMl(pk){const m=String(pk).match(/([\d.]+)\s*(ml|L)/); if(m) return m[2]==='L'?parseFloat(m[1])*1000:parseFloat(m[1]); const n=parseFloat(pk); return isNaN(n)?0:n;}
+function packKeyMl(pk){const n=parseInt(pk,10); if(/LBulk/.test(pk)) return n*1000; return n;}
+
+// ----- NEW FORMAT: product checkboxes, selected total and overall total -----
+const nfOff=new Set();
+let nfLast=[];
+function toggleNewFormat(){
+  const w=document.getElementById('newFormatWrap');
+  if(w.style.display==='none'){w.style.display='block';renderNewFormat();}
+  else{w.style.display='none';}
+}
+function nfToggle(el){const id=el.dataset.id; if(nfOff.has(id))nfOff.delete(id); else nfOff.add(id); renderNewFormat();}
+function nfAll(on){ if(on) nfOff.clear(); else nfLast.forEach(p=>nfOff.add(p.id)); renderNewFormat(); }
+function renderNewFormat(){
+  const w=document.getElementById('newFormatWrap');
+  if(!w||w.style.display==='none') return;
+  if(!UP.booking){w.innerHTML='';return;}
+  const prods=productsForRoutes(routeIdsForReport());
+  nfLast=prods;
+  if(!prods.length){w.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">Koi data nahi — R331 file upload karein</div>';return;}
+  const sel=prods.filter(p=>!nfOff.has(p.id));
+  const selTotal=sel.reduce((a,p)=>a+prodTot(p),0), allTotal=prods.reduce((a,p)=>a+prodTot(p),0);
+  const boxes=prods.map(p=>{const off=nfOff.has(p.id);
+    return `<label class="ck-label${off?'':' checked'}" data-id="${esc(p.id)}" onclick="nfToggle(this)"><div class="ck-box">${off?'':'✓'}</div>${esc(p.brand)} — ${esc(p.pack)}</label>`;}).join('');
+  let h=`<div class="st">🆕 New Format — Product Booking</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="cap-btn" onclick="nfAll(true)">✅ Sab Select</button><button class="cap-btn" onclick="nfAll(false)">✖ Sab Clear</button></div>
+    <div class="ck-group">${boxes}</div>
+    <div class="tw" style="margin-top:10px"><table class="dt"><thead><tr><th>Brand — Pack</th><th style="text-align:center">Booking (Cases)</th></tr></thead><tbody>`;
+  if(!sel.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Koi product select nahi kiya</td></tr>';
+  sel.forEach(p=>{h+=`<tr><td style="font-weight:700">${esc(p.brand)} — ${esc(p.pack)}</td><td style="text-align:center;font-weight:700;color:#000">${N(prodTot(p))}</td></tr>`;});
+  h+=`<tr class="total-row"><td style="font-weight:800">Selected Total</td><td style="text-align:center;font-weight:800">${N(selTotal)}</td></tr>`;
+  h+=`<tr class="total-row"><td style="font-weight:800">Total Booking (All Products)</td><td style="text-align:center;font-weight:800">${N(allTotal)}</td></tr></tbody></table></div>`;
+  w.innerHTML=h;
+}
+
+// ----- SALE REPORT: pack checkboxes + brand checkboxes, route-wise, Total Sale at end -----
+const srPacksSel=new Set(), srBrandsSel=new Set();
+function toggleSaleReport(){
+  const w=document.getElementById('saleReportWrap');
+  if(w.style.display==='none'){w.style.display='block';renderSaleReport();}
+  else{w.style.display='none';}
+}
+function srToggle(el){
+  const set=el.dataset.kind==='brand'?srBrandsSel:srPacksSel;
+  const v=el.dataset.val;
+  if(set.has(v)) set.delete(v); else set.add(v);
+  renderSaleReport();
+}
+function renderSaleReport(){
+  const w=document.getElementById('saleReportWrap');
+  if(!w||w.style.display==='none') return;
+  if(!UP.booking){w.innerHTML='';return;}
+  const ids=routeIdsForReport();
+  const prods=productsForRoutes(ids);
+  const packs=[...new Set(prods.map(p=>p.pack))].sort((a,b)=>packKeyMl(a)-packKeyMl(b));
+  const brands=[...new Set(prods.map(p=>p.brand))].sort();
+  const box=(kind,val)=>{const on=(kind==='brand'?srBrandsSel:srPacksSel).has(val);
+    return `<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${esc(val)}" onclick="srToggle(this)"><div class="ck-box">${on?'✓':''}</div>${esc(val)}</label>`;};
+  let h=`<div class="st">📑 Sale Report</div>
+    <div class="st" style="font-size:12px;margin-top:8px">Pack check karein</div>
+    <div class="ck-group">${packs.map(pk=>box('pack',pk)).join('')}</div>
+    <div class="st" style="font-size:12px;margin-top:10px">Brand check karein</div>
+    <div class="ck-group">${brands.map(b=>box('brand',b)).join('')}</div>`;
+  if(srPacksSel.size===0 && srBrandsSel.size===0){
+    w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Pack ya brand check karein, sale yahan aayegi.</div>';
+    return;
+  }
+  const cols=prods.filter(p=>(srBrandsSel.size===0||srBrandsSel.has(p.brand))&&(srPacksSel.size===0||srPacksSel.has(p.pack)));
+  if(!cols.length){w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Is combination mein koi product nahi hai.</div>';return;}
+  const cell='padding:7px 9px;text-align:center;font-size:12px';
+  h+=`<div class="st" style="margin-top:12px">📊 Sale — Route Wise</div><div style="overflow-x:auto"><table style="min-width:520px"><thead><tr>
+    <th style="${cell};text-align:left;font-weight:700">Route / PJP</th><th style="${cell};font-weight:700">PSR</th>
+    ${cols.map(p=>`<th style="${cell};font-weight:700;white-space:nowrap">${esc(p.brand)} — ${esc(p.pack)}</th>`).join('')}
+    <th style="${cell};font-weight:800">Route Total</th></tr></thead><tbody>`;
+  const colTot=cols.map(()=>0);
+  let grand=0;
+  ids.forEach(rid=>{
+    const rp=routePacks[rid]; let rowT=0;
+    h+=`<tr><td style="${cell};text-align:left;font-weight:700;font-size:11px">${cleanLabel(rp.label)}</td><td style="${cell};font-size:10px;color:var(--mid);font-weight:600">${psrOf(rid)}</td>`;
+    cols.forEach((p,ci)=>{const v=p.vals[rid]||0; colTot[ci]+=v; rowT+=v;
+      const ok=Math.round(v)>0;
+      h+=`<td style="${cell};font-weight:${ok?700:400};color:${ok?'#000':'var(--mid)'}">${ok?N(v):'—'}</td>`;});
+    grand+=rowT;
+    h+=`<td style="${cell};font-weight:800;color:#000">${N(rowT)}</td></tr>`;
+  });
+  h+=`<tr class="total-row"><td colspan="2" style="${cell};text-align:left;font-weight:800">Total Sale</td>${colTot.map(v=>`<td style="${cell};font-weight:800">${N(v)}</td>`).join('')}<td style="${cell};font-weight:900;font-size:14px">${N(grand)}</td></tr></tbody></table></div>`;
+  w.innerHTML=h;
+}
+
+// ═══════════════════ FILE HANDLERS ═══════════════════
+const GROUP={kpi:'kpi',booking:'sale',cmpB:'sale',route:'sale',pack:'sale',sale:'booking',cmpS:'booking',pjp:'pjp'};
+const fnMap={kpi:'kpi-fn',booking:'booking-fn',sale:'sale-fn',cmpB:'cmpB-fn',cmpS:'cmpS-fn',route:'route-fn',pack:'pack-fn',pjp:'pjp-fn'};
+const lblMap={kpi:'🎯 KPI',booking:'🚚 R333',sale:'📋 R331',cmpB:'🚚 R333',cmpS:'📋 R331',route:'🚚 R333',pack:'🚚 R333'};
+function setFileLabels(group,text){
+  Object.keys(GROUP).filter(t=>GROUP[t]===group).forEach(t=>{
+    const el=document.getElementById(fnMap[t]);if(el){el.textContent=text;el.style.display='block';}
+  });
+}
+function onDrag(e,el){e.preventDefault();el.classList.add('drag')}
+function offDrag(el){el.classList.remove('drag')}
+function onDrop(e,type){e.preventDefault();offDrag(e.currentTarget);const f=e.dataTransfer.files[0];if(f)processFile(f,type)}
+function handleFile(inp,type){if(inp.files[0])processFile(inp.files[0],type)}
+
+// ═══ PARSE HELPERS (header row auto-detect) ═══
+function uniqueHeaders(arr){
+  const seen={};
+  return arr.map(h=>{
+    const k=String(h==null?'':h).trim();
+    if(!k)return k;
+    seen[k]=(seen[k]||0)+1;
+    return seen[k]>1?k+' #'+seen[k]:k;
+  });
+}
+function sheetGrid(ws){
+  const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  let hi=-1;
+  for(let i=0;i<Math.min(grid.length,25);i++){
+    const filled=grid[i].filter(c=>typeof c==='string'&&c.trim()!=='').length;
+    if(filled>=5){hi=i;break;}
+  }
+  if(hi<0)return {heads:[],data:[],meta:''};
+  const meta=grid.slice(0,hi).reduce((a,r)=>a.concat(r),[]).filter(x=>typeof x==='string').join(' ');
+  return {heads:uniqueHeaders(grid[hi]),data:grid.slice(hi+1).filter(g=>g.some(c=>String(c).trim()!=='')),meta:meta};
+}
+function gridToObjects(sg){
+  return sg.data.map(g=>{const o={};sg.heads.forEach((h,j)=>{if(h)o[h]=(g[j]===undefined?'':g[j]);});return o;});
+}
+const normKey=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,' ').trim();
+function pickCol(cols,names){
+  for(const n of names){const t=normKey(n);const f=cols.find(c=>normKey(c)===t);if(f)return f;}
+  for(const n of names){const t=normKey(n);const f=cols.find(c=>normKey(c).startsWith(t));if(f)return f;}
+  return null;
+}
+const routeKey=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function matchRouteId(name){
+  const n=routeKey(name);if(!n)return null;
+  return Object.keys(KNOWN_ROUTES).find(id=>{const l=routeKey(KNOWN_ROUTES[id]);return l===n||l.startsWith(n)||n.startsWith(l);})||null;
+}
+function idForRoute(name){return matchRouteId(name)||('X_'+routeKey(name));}
+function cleanPSR(s){return String(s==null?'':s).replace(/^\s*\d+\s*-\s*/,'').trim();}
+function sdmForRoute(name){
+  const u=String(name).toUpperCase();
+  return ['AALABAD','DASKA','SIALKOT','COMPETITION'].some(x=>u.includes(x))?'Muhammad Hassan':'Aqeel Ahmed';
+}
+const PACK_SHORT={'250 ML RB':'250RB','1000 ML PET':'1000PET','1500 ML PET':'1500PET','345 ML PET':'345PET','240 ML RB STING':'240Sting','500 ML PET AF':'500AquF','1500 ML PET AF':'1500AquF','300 ML PET STING':'300Sting','2000 ML PET 6BT':'2000-6BT','500 ML PET STING':'500Sting','5.0L PET BOTTLE BULK WATER':'5LBulk','240 ML RB SLICE':'240Slice','250 ML CAN':'250Can','200 ML T.PACK':'200TetPk','500 ML PET':'500PET','300 ML PET-REVIVE':'300Revive','1000 ML TETRA PACK':'1000Tetra'};
+function shortPack(n){
+  const k=String(n==null?'':n).toUpperCase().replace(/\s+/g,' ').trim();
+  if(!k)return '';
+  return PACK_SHORT[k]||String(n).replace(/\s*ML\b/ig,'').replace(/\s+/g,'');
+}
+function periodOf(meta){
+  const m=/Period\s*:\s*(\d{2}\/\d{2}\/\d{4})\s*-\s*(\d{2}\/\d{2}\/\d{4})/.exec(meta||'');
+  if(!m)return '';
+  return m[1]===m[2]?m[1]:m[1]+' - '+m[2];
+}
+
+// ── KPI (R320) ──
+function parseKPIRows(rows){
+  if(!rows||!rows.length)return [];
+  const cols=Object.keys(rows[0]);
+  const C={
+    pjp:pickCol(cols,['PJP NAME','PJP_NAME','PJP_LABEL']),
+    psr:pickCol(cols,['PSR','BOOKER NAME','ORDER BOOKER']),
+    callComp:pickCol(cols,['CALL COMPLETION %','CALL COMPLETION']),
+    strike:pickCol(cols,['STRIKE RATE']),
+    skuOrder:pickCol(cols,['AVG. SKU / ORDER','AVG SKU / ORDER']),
+    delVsOrd:pickCol(cols,['DELIVERY VS. ORDER %','DELIVERY VS ORDER %','ORDER VS DELIVERY']),
+    fullIn:pickCol(cols,['FULL IN %']),
+    dropSize:pickCol(cols,['DROP SIZE']),
+    totalSku:pickCol(cols,['TOTAL SKUS']),
+    invBooked:pickCol(cols,['INVOICES BOOKED LD','INVOICES BOOKED']),
+    invDel:pickCol(cols,['INVOICES DELIVERED']),
+    totalOrd:pickCol(cols,['TOTAL ORDERS']),
+    out:pickCol(cols,['TOTAL OUTLETS'])
+  };
+  if(!C.pjp)return [];
+  const num=(r,k)=>{const v=parseFloat(r[C[k]]);return isNaN(v)?0:v;};
+  const list=[];
+  rows.forEach(r=>{
+    const name=String(r[C.pjp]==null?'':r[C.pjp]).trim();
+    if(!name||/^(grand\s*)?total$/i.test(name)||/^generated/i.test(name))return;
+    const id=idForRoute(name);
+    const full=KNOWN_ROUTES[id]||name;
+    list.push({
+      id:id,pjp:full,psr:(C.psr?cleanPSR(r[C.psr]):'')||'—',sdm:sdmForRoute(full),
+      callComp:num(r,'callComp')*100,strike:num(r,'strike')*100,skuOrder:num(r,'skuOrder'),
+      delVsOrd:num(r,'delVsOrd')*100,fullIn:num(r,'fullIn')*100,dropSize:num(r,'dropSize'),
+      totalSku:num(r,'totalSku'),invBooked:num(r,'invBooked'),invDel:num(r,'invDel'),
+      totalOrd:num(r,'totalOrd'),out:num(r,'out'),comp:/COMPETITION/i.test(name)
+    });
+  });
+  return list;
+}
+function applyKPI(list){kpiData.length=0;list.forEach(r=>kpiData.push(r));}
+
+// ── R331 Sales Orders → route / pack / orders / SDM ──
+function aggBooking(sg){
+  const H=sg.heads;
+  const ix=names=>{const c=pickCol(H,names);return c?H.indexOf(c):-1;};
+  const iR=ix(['PJP_LABEL','PJP_NAME']),iP=ix(['SDO_PACKAGE_LABEL','PACKAGE_LABEL','PKG_NAME']),iC=ix(['SDO_CASES']),
+        iO=ix(['SD_ORDER_ID','SDO_ORDER_ID','ORDER_ID']),iS=ix(['SD_TDM_NAME','TDM_NAME']),iB=ix(['SD_ORDER_BOOKER_NAME','BOOKER_NAME']),iBr=ix(['SDO_BRAND_LABEL','BRAND_LABEL','BRAND NAME']);
+  if(iR<0||iP<0||iC<0)return null;
+  const routes={};
+  sg.data.forEach(g=>{
+    const rt=String(g[iR]||'').trim();if(!rt)return;
+    const pk=shortPack(g[iP]);if(!pk)return;
+    const r=routes[rt]||(routes[rt]={packs:{},pb:{},orders:new Set(),sdm:{},psr:''});
+    const cs=parseFloat(g[iC])||0;
+    r.packs[pk]=(r.packs[pk]||0)+cs;
+    if(iBr>=0){const br=String(g[iBr]||'').trim();if(br){const x=r.pb[pk]||(r.pb[pk]={});x[br]=(x[br]||0)+cs;}}
+    if(iO>=0&&g[iO]!=='')r.orders.add(String(g[iO]));
+    if(iS>=0&&g[iS]){const s=String(g[iS]).trim();r.sdm[s]=(r.sdm[s]||0)+1;}
+    if(iB>=0&&g[iB])r.psr=cleanPSR(g[iB]);
+  });
+  const out={};
+  Object.keys(routes).forEach(rt=>{
+    const r=routes[rt];
+    const top=Object.keys(r.sdm).sort((a,b)=>r.sdm[b]-r.sdm[a])[0];
+    const packs={};Object.keys(r.packs).forEach(k=>{packs[k]=Math.round(r.packs[k]*10000)/10000;});
+    const pb={};Object.keys(r.pb).forEach(pk=>{pb[pk]={};Object.keys(r.pb[pk]).forEach(b=>{pb[pk][b]=Math.round(r.pb[pk][b]*10000)/10000;});});
+    out[rt]={packs:packs,pb:pb,orders:r.orders.size,sdmName:top||(iS>=0?'':sdmForRoute(rt)),psr:r.psr};
+  });
+  return out;
+}
+function applyBooking(a){
+  Object.keys(routePacks).forEach(k=>delete routePacks[k]);
+  Object.keys(a).forEach(rt=>{
+    const id=idForRoute(rt);
+    routePacks[id]={label:KNOWN_ROUTES[id]||rt,sdmName:a[rt].sdmName,orders:a[rt].orders,packs:a[rt].packs,pb:a[rt].pb||{}};
+    const k=kpiData.find(x=>x.id===id);
+    if(k&&a[rt].psr&&(!k.psr||k.psr==='—'))k.psr=a[rt].psr;
+  });
+}
+
+// ── R333 Outlet Wise Sale → route / cases / invoices / SDM ──
+function aggSale(sg){
+  const H=sg.heads;
+  const ix=names=>{const c=pickCol(H,names);return c?H.indexOf(c):-1;};
+  const iR=ix(['PJP_NAME','PJP_LABEL']),iC=ix(['SALES_RAW CASES','SALES_RAW']),iI=ix(['INVOICE_NUMBER']),iS=ix(['SDM/SDO/SDS','SDM']);
+  if(iR<0||iC<0||iI<0)return null;
+  const routes={};
+  sg.data.forEach(g=>{
+    const rt=String(g[iR]||'').trim();if(!rt)return;
+    const r=routes[rt]||(routes[rt]={cases:0,inv:new Set(),sdm:{}});
+    r.cases+=parseFloat(g[iC])||0;
+    if(g[iI]!=='')r.inv.add(String(g[iI]));
+    if(iS>=0&&g[iS]){const s=String(g[iS]).trim();r.sdm[s]=(r.sdm[s]||0)+1;}
+  });
+  const out={};
+  Object.keys(routes).forEach(rt=>{
+    const r=routes[rt];
+    const top=Object.keys(r.sdm).sort((a,b)=>r.sdm[b]-r.sdm[a])[0];
+    out[rt]={cases:Math.round(r.cases*10000)/10000,invoices:r.inv.size,sdmName:top||(iS>=0?'':sdmForRoute(rt))};
+  });
+  return out;
+}
+function applySale(a){
+  Object.keys(routeSale).forEach(k=>delete routeSale[k]);
+  Object.keys(a).forEach(rt=>{
+    const id=idForRoute(rt);
+    routeSale[id]={label:KNOWN_ROUTES[id]||rt,sdmName:a[rt].sdmName,cases:a[rt].cases,invoices:a[rt].invoices};
+  });
+}
+
+// ── period labels ──
+function setPeriod(g,p){
+  if(!p)return;
+  if(g==='kpi'){
+    const el=document.getElementById('kpiDateSub');if(el)el.textContent='Date: '+p;
+    titles['page-kpi'][1]='SDM & PSR Wise — '+p;
+  }
+  if(g==='sale'){
+    const el=document.getElementById('saleSub');if(el)el.textContent='R333 — '+p;
+    titles['page-sale'][1]='R333 — '+p;
+  }
+  if(titles[cur]){document.getElementById('hSub').textContent=titles[cur][1];}
+}
+
+// ── save (small summaries only — works even for very big R333 files) ──
+function saveGroup(g,obj){
+  try{localStorage.setItem('dar_'+g,JSON.stringify(obj));return true;}
+  catch(e){showToast('⚠️ Save nahi ho saka — app band karne par data chala jayega');return false;}
+}
+function renderAll(){renderPjp();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
+
+function processFile(f,type){
+  const g=GROUP[type];
+  const el0=document.getElementById(fnMap[type]);
+  if(el0){el0.textContent='⏳ '+f.name+' parse ho rahi hai...';el0.style.display='block';}
+  const fail=txt=>{if(el0){el0.textContent='❌ '+txt;el0.style.display='block';}showToast('❌ '+txt);};
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      const sg=sheetGrid(wb.Sheets[wb.SheetNames[0]]);
+      if(!sg.data.length){fail('File mein data nahi mila');return;}
+      const stamp=new Date().toLocaleString('en-GB');
+      let msg='';
+      if(g==='kpi'){
+        const rows=gridToObjects(sg),list=parseKPIRows(rows);
+        if(!list.length){fail('Ye KPI file nahi lag rahi ("PJP Name" column nahi mila)');return;}
+        const period=periodOf(sg.meta);
+        applyKPI(list);setPeriod('kpi',period);
+        saveGroup('kpi',{v:3,fileName:f.name,uploadTime:stamp,period:period,rows:rows});
+        msg='🎯 KPI updated — '+list.length+' routes';
+      }else if(g==='booking'){
+        const a=aggBooking(sg);
+        if(!a||!Object.keys(a).length){fail('Ye R331 file nahi lag rahi (PJP_LABEL / SDO_PACKAGE_LABEL / SDO_CASES nahi mile)');return;}
+        applyBooking(a);
+        saveGroup('booking',{v:3,fileName:f.name,uploadTime:stamp,agg:a});
+        msg='📋 R331 updated — '+Object.keys(a).length+' routes';
+      }else if(g==='pjp'){
+        const a=aggPjp(sg);
+        if(!a){fail('Ye R369 (All PJP) file nahi lag rahi (Sales officer / SDM column nahi mila)');return;}
+        applyPjp(a); UP.pjp=true; renderPjp();
+        saveGroup('pjp',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
+        msg='🗂️ R369 updated — '+N(a.total)+' outlets ('+N(a.yes)+' active, '+N(a.no)+' non active)';
+      }else{
+        const a=aggSale(sg);
+        if(!a||!Object.keys(a).length){fail('Ye R333 file nahi lag rahi (PJP_Name / Sales_Raw Cases / INVOICE_NUMBER nahi mile)');return;}
+        const period=periodOf(sg.meta);
+        applySale(a);setPeriod('sale',period);
+        saveGroup('sale',{v:3,fileName:f.name,uploadTime:stamp,period:period,agg:a});
+        msg='🚚 R333 updated — '+Object.keys(a).length+' routes';
+      }
+      UP[g]=true;
+      setFileLabels(g,'✅ '+f.name+' ('+sg.data.length+' rows) — '+stamp);
+      renderAll();
+      showToast(msg);
+    }catch(err){fail('Error: '+err.message);}
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+// Upload flags: nothing from a group is shown until its report is uploaded
+const UP={kpi:false,booking:false,sale:false,pjp:false};
+// ── LOAD SAVED DATA ON STARTUP ──
+function loadSavedData(){
+  ['cmpB','cmpS','route','pack','hist_kpi','hist_booking','hist_sale','hist_cmpB','hist_cmpS','hist_route'].forEach(k=>{try{localStorage.removeItem('dar_'+k);}catch(e){}});
+  ['kpi','booking','sale','pjp'].forEach(g=>{
+    try{
+      const raw=localStorage.getItem('dar_'+g);if(!raw)return;
+      const o=JSON.parse(raw);
+      if(g==='pjp'){
+        if(!o||o.v!==2||!o.agg){localStorage.removeItem('dar_pjp');return;}
+        applyPjp(o.agg); UP.pjp=true; renderPjp();
+      }else if(g==='kpi'){
+        const list=o&&o.rows?parseKPIRows(o.rows):[];
+        if(!list.length){localStorage.removeItem('dar_kpi');return;}
+        applyKPI(list);setPeriod('kpi',o.period);UP.kpi=true;
+      }else{
+        if(!o||o.v!==3||!o.agg){localStorage.removeItem('dar_'+g);return;}
+        if(g==='booking'){applyBooking(o.agg);UP.booking=true;}else{applySale(o.agg);setPeriod('sale',o.period);UP.sale=true;}
+      }
+      setFileLabels(g,'✅ '+o.fileName+' — '+o.uploadTime);
+    }catch(e){}
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ═══════════════════ DATE ═══════════════════
+(()=>{
+  const d=new Date(),dy=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('hDate').textContent=dy[d.getDay()]+', '+d.getDate()+' '+mo[d.getMonth()]+' '+d.getFullYear()+' — Dist: 101041 Wazirabad';
+})();
+
+// ═══ SDM FILTER STATE ═══
+let bkgSDMFilter='all',saleSDMFilter='all',cmpSDMFilter='all',routeSDMFilter='all',packSDMFilter='all';
+function pillSet(sel,btn){document.querySelectorAll(sel).forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function bkgSDM(btn,val){pillSet('#page-booking .fp .fpb',btn);bkgSDMFilter=val;renderBooking();}
+function saleSDM(btn,val){pillSet('#page-sale .fp .fpb',btn);saleSDMFilter=val;renderSale();}
+function cmpSDM(btn,val){pillSet('#page-compare .fp .fpb',btn);cmpSDMFilter=val;renderCompare();}
+function packSDM(btn,val){pillSet('#page-pack .fp .fpb',btn);packSDMFilter=val;renderPack();}
+function routeSDMFilt(btn,val){
+  pillSet('#routeSDMFilter .fpb',btn);routeSDMFilter=val;
+  document.querySelectorAll('#routeFilters .fpb').forEach(b=>{
+    const m=(b.getAttribute('onclick')||'').match(/'([A-Z_0-9]+)'\)/);
+    if(!m){b.style.display='';return;}
+    b.style.display=idsBySDM([m[1]],val).length?'':'none';
+  });
+  curRoute='all';
+  document.querySelectorAll('#routeFilters .fpb').forEach(b=>b.classList.remove('active'));
+  const first=document.querySelector('#routeFilters .fpb');if(first)first.classList.add('active');
+  renderRoutePivot();
+}
+
+// INIT
+loadSavedData();
+renderAll();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- CAPTURE OVERLAY -->
+<div class="cap-overlay" id="capOverlay" onclick="closeCap(event)">
+  <div class="cap-box" onclick="event.stopPropagation()">
+    <div class="cap-toolbar">
+      <div class="cap-title" id="capTitle">📸 Capturing...</div>
+      <div class="cap-actions">
+        <button class="cap-act primary" onclick="downloadCap()">⬇️ Download</button>
+        <button class="cap-act secondary" onclick="shareCap()">📤 Share</button>
+        <button class="cap-act secondary" onclick="copyCap()">📋 Copy</button>
+        <button class="cap-act secondary" onclick="closeCap()">✕ Close</button>
+      </div>
+    </div>
+    <div class="cap-preview" id="capPreview"><div class="cap-loading">🔄 Image ban rahi hai...</div></div>
+  </div>
+</div>
+
+<script>
+let capImgData=null, capImgName='report';
+
+function captureEl(elId, title, fname){
+  capImgName=fname||'dar-report';
+  document.getElementById('capTitle').textContent='📸 '+title;
+  const pv=document.getElementById('capPreview');
+  pv.innerHTML='<div class="cap-loading">🔄 Image ban rahi hai...</div>';
+  document.getElementById('capOverlay').classList.add('show');
+  const src=document.getElementById(elId);
+  if(!src){pv.innerHTML='<div class="cap-loading">❌ Element nahi mila</div>';return;}
+  // Build an off-screen copy of the WHOLE structure: no scroll clipping, no controls
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-20000px;top:0;background:#ffffff;padding:14px;width:max-content;';
+  const clone=src.cloneNode(true);
+  clone.querySelectorAll('.cap-btn').forEach(b=>{
+    if(b.classList.contains('no-cap')){ b.remove(); return; }
+    const head=b.closest('.st');
+    if(head && head!==clone){ head.remove(); } else { b.remove(); }
+  });
+  clone.querySelectorAll('.no-cap').forEach(x=>x.remove());
+  clone.querySelectorAll('*').forEach(x=>{
+    if(x.classList.contains('tw')||(x.style&&(x.style.overflowX||x.style.overflow))){
+      x.style.overflow='visible'; x.style.overflowX='visible'; x.style.maxWidth='none';
+    }
+  });
+  clone.style.width='max-content'; clone.style.maxWidth='none';
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+  const w=holder.scrollWidth, h=holder.scrollHeight;
+  html2canvas(holder,{
+    scale:2, useCORS:true, logging:false, backgroundColor:'#ffffff',
+    width:w, height:h, windowWidth:w+40, windowHeight:h+40, scrollX:0, scrollY:0
+  }).then(canvas=>{
+    holder.remove();
+    capImgData=canvas.toDataURL('image/png');
+    const img=document.createElement('img'); img.src=capImgData;
+    pv.innerHTML=''; pv.appendChild(img);
+  }).catch(()=>{
+    holder.remove();
+    pv.innerHTML='<div class="cap-loading">❌ Error — Browser mein screenshot lein</div>';
+  });
+}
+
+function downloadCap(){
+  if(!capImgData)return;
+  const a=document.createElement('a');
+  a.href=capImgData;
+  a.download=capImgName+'.png';
+  a.click();
+  showToast('💾 Image download ho gayi!');
+}
+
+async function shareCap(){
+  if(!capImgData)return;
+  try{
+    const res=await fetch(capImgData);
+    const blob=await res.blob();
+    const file=new File([blob],capImgName+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:capImgName});
+    } else {
+      downloadCap();
+      showToast('📤 Share ke liye download karein');
+    }
+  }catch(e){downloadCap();}
+}
+
+async function copyCap(){
+  if(!capImgData) return;
+  try{
+    const blob=await (await fetch(capImgData)).blob();
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    showToast('📋 Image copy ho gayi!');
+  }catch(e){
+    downloadCap();
+    showToast('📋 Copy support nahi — image download ho gayi');
+  }
+}
+
+function closeCap(e){
+  if(!e||e.target===document.getElementById('capOverlay'))
+    document.getElementById('capOverlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
