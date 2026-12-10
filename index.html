@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1e40af">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>DAR — Wazirabad</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -263,6 +266,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .u-list{margin-top:14px;border:1px solid var(--bdr);border-radius:12px;overflow:hidden}
 .u-row{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;font-size:12px;border-bottom:1px solid var(--bdr);background:#fff}
 .u-row:last-child{border-bottom:none}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 14px}
+.menu-btn{padding:16px 10px;border-radius:14px;border:1px solid var(--bdr);background:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:var(--shd);color:#000}
+.menu-btn .mi{display:block;font-size:22px;margin-bottom:4px}
+.menu-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.page{margin-bottom:70px}
+/* ── LAYOUT: square borders, compact rows (also in shared images) ── */
+.tw,.tw table,.dt,.card,.cb,.ds-wrap,.upz,#pack-capture,#route-capture,#pjpSdmWrap,.u-list,.acct-bar,.ad-box,.lg-box{border-radius:0 !important}
+.dt th,.dt td{padding:5px 6px !important;font-size:11px !important;line-height:1.25 !important}
+.dt th{white-space:nowrap}
 /* ── ADMIN ── */
 #adminModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #adminModal.show{display:flex}
@@ -279,6 +291,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
+  <div style="width:100%;max-width:340px;text-align:center">
+    <img id="appLogo" src="logo.png" alt="Logo" onerror="this.style.display='none'" style="display:block;margin:0 auto 14px;max-width:200px;max-height:120px">
+  </div>
   <div class="lg-box">
     <h2>🔐 DAR Login</h2>
     <p>ID aur password se login karein</p>
@@ -287,6 +302,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <label class="lg-lbl" for="lgPass">Password</label>
     <div class="pw-row"><input class="lg-in" id="lgPass" type="text" autocomplete="current-password" placeholder="Password likhein" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-tog" onclick="togPw('lgPass',this)">Hide</button></div>
     <button class="lg-btn" onclick="doLogin()">Login</button>
+    <button class="lg-btn" id="installBtn" style="display:none;background:#0f766e" onclick="installApp()">📲 Install App</button>
     <div class="lg-err" id="lgErr"></div>
   </div>
 </div>
@@ -305,6 +321,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <div class="ad-msg" id="cpMsg"></div>
     <button class="lg-btn" style="background:#64748b" onclick="closeChgPw()">Band Karein</button>
   </div>
+</div>
+
+<!-- BOTTOM HOME BUTTON (only on report pages) -->
+<div id="homeBar" style="position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#fff;border-top:1px solid var(--bdr);display:none;z-index:50">
+  <button class="cap-btn" style="width:100%;padding:12px" onclick="goTo('page-home')">Home</button>
 </div>
 
 <!-- ADMIN PANEL -->
@@ -400,6 +421,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <!-- ══════════════════ HOME ══════════════════ -->
 <div class="page active" id="page-home">
   <div id="acctBar"></div>
+  <div class="menu-grid" id="homeMenu">
+    <button class="menu-btn" onclick="goTo('page-kpi')"><span class="mi">🎯</span>KPI</button>
+    <button class="menu-btn" onclick="goTo('page-sale')"><span class="mi">🚚</span>R333</button>
+    <button class="menu-btn" onclick="goTo('page-booking')"><span class="mi">📋</span>R331</button>
+    <button class="menu-btn" onclick="goTo('page-compare')"><span class="mi">⚖️</span>Compare</button>
+    <button class="menu-btn" onclick="goTo('page-route')"><span class="mi">🗺️</span>Route</button>
+    <button class="menu-btn" onclick="goTo('page-pack')"><span class="mi">📦</span>Pack</button>
+    <button class="menu-btn" onclick="goTo('page-pjp')"><span class="mi">🗂️</span>All PJP</button>
+  </div>
   <div class="ds-wrap" id="homeStats"></div>
   <div class="sdm-grid" id="homeSDM"></div>
 
@@ -496,7 +526,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'booking')">
         <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'booking')">
         <div class="up-ic">📋</div>
-        <div class="up-txt"><strong>R333 File Upload</strong><br>Booking / Order data</div>
+        <div class="up-txt"><strong>R331 File Upload</strong><br>Booking / Order data</div>
         <div class="fn" id="booking-fn"></div>
       </label>
       <div class="ds-wrap" id="bkgStats" style="margin-bottom:13px"></div>
@@ -524,7 +554,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'sale')">
         <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'sale')">
         <div class="up-ic">🚚</div>
-        <div class="up-txt"><strong>R331 File Upload</strong><br>Sale / Delivery data</div>
+        <div class="up-txt"><strong>R333 File Upload</strong><br>Sale / Delivery data</div>
         <div class="fn" id="sale-fn"></div>
       </label>
       <div class="ds-wrap" id="saleStats" style="margin-bottom:13px"></div>
@@ -547,20 +577,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <!-- Upload both files -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px">
         <div>
-          <div class="st" style="margin-bottom:4px">📋 R333 — Booking</div>
+          <div class="st" style="margin-bottom:4px">📋 R331 — Booking</div>
           <label class="upz" style="padding:14px 10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'cmpB')">
             <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'cmpB')">
             <div style="font-size:24px;margin-bottom:4px">📋</div>
-            <div class="up-txt" style="font-size:11px"><strong>R333 Upload</strong><br>Booking / Order file</div>
+            <div class="up-txt" style="font-size:11px"><strong>R331 Upload</strong><br>Booking / Order file</div>
             <div class="fn" id="cmpB-fn"></div>
           </label>
         </div>
         <div>
-          <div class="st" style="margin-bottom:4px">🚚 R331 — Delivery</div>
+          <div class="st" style="margin-bottom:4px">🚚 R333 — Delivery</div>
           <label class="upz" style="padding:14px 10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'cmpS')">
             <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'cmpS')">
             <div style="font-size:24px;margin-bottom:4px">🚚</div>
-            <div class="up-txt" style="font-size:11px"><strong>R331 Upload</strong><br>Sale / Delivery file</div>
+            <div class="up-txt" style="font-size:11px"><strong>R333 Upload</strong><br>Sale / Delivery file</div>
             <div class="fn" id="cmpS-fn"></div>
           </label>
         </div>
@@ -630,7 +660,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
           <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'pack')">
             <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'pack')">
             <div class="up-ic">📦</div>
-            <div class="up-txt"><strong>R333 File Upload</strong><br>Booking / Order data</div>
+            <div class="up-txt"><strong>R331 File Upload</strong><br>Booking / Order data</div>
             <div class="fn" id="pack-fn"></div>
           </label>
           <div class="st">📌 Pack Select karein</div>
@@ -686,19 +716,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
 </div>
 
-<!-- NAV -->
-<nav class="bnav">
-  <button class="nb active" id="n-home" onclick="goTo('page-home')"><span class="ni">🏠</span>Home</button>
-  <button class="nb" id="n-kpi" onclick="goTo('page-kpi')"><span class="ni">🎯</span>KPI</button>
-  <button class="nb" id="n-booking" onclick="goTo('page-booking')"><span class="ni">📋</span>R333</button>
-  <button class="nb" id="n-sale" onclick="goTo('page-sale')"><span class="ni">🚚</span>R331</button>
-  <button class="nb" id="n-compare" onclick="goTo('page-compare')"><span class="ni">⚖️</span>Compare</button>
-  <button class="nb" id="n-route" onclick="goTo('page-route')"><span class="ni">🗺️</span>Route</button>
-  <button class="nb" id="n-pack" onclick="goTo('page-pack')"><span class="ni">📦</span>Pack</button>
-  <button class="nb" id="n-pjp" onclick="goTo('page-pjp')"><span class="ni">🗂️</span>All PJP</button>
-</nav>
+
 
 <script>document.addEventListener('DOMContentLoaded',function(){loadUsers(); if(currentUser()) enterApp();});
+
+// ═══════════════════ INSTALL APP (PWA) ═══════════════════
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); deferredPrompt=e;
+  const b=document.getElementById('installBtn'); if(b) b.style.display='block';
+});
+window.addEventListener('appinstalled',function(){
+  deferredPrompt=null; const b=document.getElementById('installBtn'); if(b) b.style.display='none';
+});
+function installApp(){
+  if(!deferredPrompt){ alert('Browser ke menu se "Add to Home screen" ya "Install app" chunein'); return; }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){ deferredPrompt=null; });
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 
 // ═══════════════════ LOGIN & USERS ═══════════════════
 // Users are stored in this browser. Admin account is created automatically on first open.
@@ -727,10 +765,12 @@ function doLogin(){
 function enterApp(){
   const me=currentUser();
   document.getElementById('loginScreen').classList.add('hide');
-  const bar=document.getElementById('acctBar');
-  if(bar){
-    bar.innerHTML=`<div class="acct-bar"><span>👤 ${esc(me.name||'')} <strong>(ID: ${esc(me.id)})</strong> — ${me.role==='admin'?'Admin':'User'}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${me.role==='admin'?'<button class="cap-btn" onclick="openAdmin()">🛠️ Admin</button>':''}<button class="cap-btn" onclick="openChgPw()">Change Password</button><button class="cap-btn" onclick="doLogout()">🚪 Logout</button></span></div>`;
-  }
+  buildMenu(me);
+}
+function buildMenu(me){
+  const box=document.getElementById('acctBar'); if(!box||!me) return;
+  box.innerHTML=`<div style="font-size:15px;font-weight:800;margin:6px 0 10px">${esc(me.name||'')} — ID ${esc(me.id)}</div>
+    <div class="menu-acts">${me.role==='admin'?'<button class="cap-btn" onclick="openAdmin()">Admin</button>':''}<button class="cap-btn" onclick="openChgPw()">Change Password</button><button class="cap-btn" onclick="doLogout()">Logout</button></div>`;
 }
 function doLogout(){
   sessionStorage.removeItem('dar_session');
@@ -844,7 +884,7 @@ const colDefs = {callComp:'Call Completion %', strike:'Strike Rate %', skuOrder:
 
 // ═══════════════════ NAVIGATION ═══════════════════
 let cur='page-home', prev=null, compMode=false;
-const navMap={'page-home':'n-home','page-kpi':'n-kpi','page-booking':'n-booking','page-sale':'n-sale','page-compare':'n-compare','page-route':'n-route','page-pack':'n-pack'};
+const navMap={'page-home':'n-home','page-kpi':'n-kpi','page-booking':'n-sale','page-sale':'n-booking','page-compare':'n-compare','page-route':'n-route','page-pack':'n-pack'};
 const titles={
   'page-home':['📊 DAR — Wazirabad','Daily Activities Reporting'],
   'page-kpi':['🎯 KPI Report','SDM & PSR Wise — 06/12/2026'],
@@ -861,9 +901,10 @@ function goTo(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if(navMap[id])document.getElementById(navMap[id]).classList.add('active');
+  if(navMap[id]&&document.getElementById(navMap[id]))document.getElementById(navMap[id]).classList.add('active');
   cur=id;window.scrollTo(0,0);
-  document.getElementById('backBtn').classList.toggle('show',id!=='page-home');
+  document.getElementById('backBtn').classList.remove('show');
+  const hb=document.getElementById('homeBar'); if(hb) hb.style.display=(id==='page-home')?'none':'block';
   if(titles[id]){document.getElementById('hTitle').textContent=titles[id][0];document.getElementById('hSub').textContent=titles[id][1];}
 }
 function goBack(){goTo(prev&&prev!==cur?prev:'page-home')}
@@ -921,7 +962,7 @@ function sdmBadge(sdm){return sdm==='Aqeel Ahmed'?'b-blue':'b-grn'}
 function renderKPI(){
   if(!UP.kpi){document.getElementById('sdmTbl').innerHTML='';document.getElementById('psrTbl').innerHTML='';return;}
   const allChecked=[...document.querySelectorAll('.ck-label.checked')].map(l=>l.dataset.col);
-  const cols=allChecked.filter(c=>c!=='sdmCol'); // exclude sdmCol from data columns
+  const cols=allChecked.filter(c=>c!=='sdmCol' && colDefs[c]); // only real KPI columns
   const rows = compMode ? kpiData.filter(r=>r.comp) : kpiData;
 
   // SDM Table
@@ -963,7 +1004,7 @@ function renderKPI(){
     if(showSDMCol) ph+=`<td style="font-size:11px;font-weight:600">${r.sdm}</td>`;
     cols.forEach(c=>{
       const v=r[c];
-      const disp=['callComp','delVsOrd','fullIn','strike'].includes(c)?`${Math.round(v)}%`:typeof v==='number'?(c==='skuOrder'?v.toFixed(1):Math.round(v)):v;
+      const disp=['callComp','delVsOrd','fullIn','strike'].includes(c)?`${Math.round(v)}%`:(v==null?'—':typeof v==='number'?(c==='skuOrder'?v.toFixed(1):Math.round(v)):v);
       const thrEl=document.getElementById('thr-'+c);
       const thrVal=thrEl?parseFloat(thrEl.value):null;
       const isBelowThr = thrVal!==null && typeof v==='number' && (c==='skuOrder'?v:Math.round(v)) < thrVal;
@@ -1464,9 +1505,9 @@ function renderSaleReport(){
 }
 
 // ═══════════════════ FILE HANDLERS ═══════════════════
-const GROUP={kpi:'kpi',booking:'sale',cmpB:'sale',route:'sale',pack:'sale',sale:'booking',cmpS:'booking',pjp:'pjp'};
+const GROUP={kpi:'kpi',booking:'booking',cmpB:'booking',route:'booking',pack:'booking',sale:'sale',cmpS:'sale',pjp:'pjp'};
 const fnMap={kpi:'kpi-fn',booking:'booking-fn',sale:'sale-fn',cmpB:'cmpB-fn',cmpS:'cmpS-fn',route:'route-fn',pack:'pack-fn',pjp:'pjp-fn'};
-const lblMap={kpi:'🎯 KPI',booking:'🚚 R333',sale:'📋 R331',cmpB:'🚚 R333',cmpS:'📋 R331',route:'🚚 R333',pack:'🚚 R333'};
+const lblMap={kpi:'🎯 KPI',booking:'📋 R331',sale:'🚚 R333',cmpB:'📋 R331',cmpS:'🚚 R333',route:'📋 R331',pack:'📋 R331'};
 function setFileLabels(group,text){
   Object.keys(GROUP).filter(t=>GROUP[t]===group).forEach(t=>{
     const el=document.getElementById(fnMap[t]);if(el){el.textContent=text;el.style.display='block';}
@@ -1497,6 +1538,18 @@ function sheetGrid(ws){
   if(hi<0)return {heads:[],data:[],meta:''};
   const meta=grid.slice(0,hi).reduce((a,r)=>a.concat(r),[]).filter(x=>typeof x==='string').join(' ');
   return {heads:uniqueHeaders(grid[hi]),data:grid.slice(hi+1).filter(g=>g.some(c=>String(c).trim()!=='')),meta:meta};
+}
+function kpiGrid(ws){
+  const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  let hi=-1;
+  for(let i=0;i<Math.min(grid.length,40);i++){
+    if(grid[i].some(c=>normKey(c)==='PJP NAME')){hi=i;break;}
+  }
+  if(hi<0)return {heads:[],data:[],meta:''};
+  const meta=grid.slice(0,hi).reduce((a,r)=>a.concat(r),[]).filter(x=>typeof x==='string').join(' ');
+  const heads=uniqueHeaders(grid[hi]);
+  const data=grid.slice(hi+1).filter(g=>g.some(c=>String(c).trim()!==''));
+  return {heads:heads,data:data,meta:meta};
 }
 function gridToObjects(sg){
   return sg.data.map(g=>{const o={};sg.heads.forEach((h,j)=>{if(h)o[h]=(g[j]===undefined?'':g[j]);});return o;});
@@ -1573,8 +1626,8 @@ function applyKPI(list){kpiData.length=0;list.forEach(r=>kpiData.push(r));}
 function aggBooking(sg){
   const H=sg.heads;
   const ix=names=>{const c=pickCol(H,names);return c?H.indexOf(c):-1;};
-  const iR=ix(['PJP_LABEL','PJP_NAME']),iP=ix(['SDO_PACKAGE_LABEL','PACKAGE_LABEL','PKG_NAME']),iC=ix(['SDO_CASES']),
-        iO=ix(['SD_ORDER_ID','SDO_ORDER_ID','ORDER_ID']),iS=ix(['SD_TDM_NAME','TDM_NAME']),iB=ix(['SD_ORDER_BOOKER_NAME','BOOKER_NAME']),iBr=ix(['SDO_BRAND_LABEL','BRAND_LABEL','BRAND NAME']);
+  const iR=ix(['PJP_LABEL','PJP_NAME']),iP=ix(['SDO_PACKAGE_LABEL','PACKAGE_LABEL','PKG_NAME']),iC=ix(['SDO_CASES','SALES_RAW CASES']),
+        iO=ix(['SD_ORDER_ID','SDO_ORDER_ID','ORDER_ID','INVOICE_NUMBER']),iS=ix(['SD_TDM_NAME','TDM_NAME','SDM/SDO/SDS']),iB=ix(['SD_ORDER_BOOKER_NAME','BOOKER_NAME']),iBr=ix(['SDO_BRAND_LABEL','BRAND_LABEL','BRAND NAME']);
   if(iR<0||iP<0||iC<0)return null;
   const routes={};
   sg.data.forEach(g=>{
@@ -1612,7 +1665,7 @@ function applyBooking(a){
 function aggSale(sg){
   const H=sg.heads;
   const ix=names=>{const c=pickCol(H,names);return c?H.indexOf(c):-1;};
-  const iR=ix(['PJP_NAME','PJP_LABEL']),iC=ix(['SALES_RAW CASES','SALES_RAW']),iI=ix(['INVOICE_NUMBER']),iS=ix(['SDM/SDO/SDS','SDM']);
+  const iR=ix(['PJP_NAME','PJP_LABEL']),iC=ix(['SALES_RAW CASES','SALES_RAW','SDO_CASES']),iI=ix(['INVOICE_NUMBER','SDO_DOCUMENT_ID','SD_ORDER_ID']),iS=ix(['SDM/SDO/SDS','SDM','SD_TDM_NAME']);
   if(iR<0||iC<0||iI<0)return null;
   const routes={};
   sg.data.forEach(g=>{
@@ -1668,7 +1721,8 @@ function processFile(f,type){
   reader.onload=function(e){
     try{
       const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
-      const sg=sheetGrid(wb.Sheets[wb.SheetNames[0]]);
+      const wsx=wb.Sheets[wb.SheetNames[0]];
+      const sg=(g==='kpi')?kpiGrid(wsx):sheetGrid(wsx);
       if(!sg.data.length){fail('File mein data nahi mila');return;}
       const stamp=new Date().toLocaleString('en-GB');
       let msg='';
@@ -1712,6 +1766,7 @@ function processFile(f,type){
 const UP={kpi:false,booking:false,sale:false,pjp:false};
 // ── LOAD SAVED DATA ON STARTUP ──
 function loadSavedData(){
+  if(!localStorage.getItem('dar_routing_v3')){['booking','sale','cmpB','cmpS','route','pack'].forEach(k=>{try{localStorage.removeItem('dar_'+k);}catch(e){}});localStorage.setItem('dar_routing_v3','1');}
   ['cmpB','cmpS','route','pack','hist_kpi','hist_booking','hist_sale','hist_cmpB','hist_cmpS','hist_route'].forEach(k=>{try{localStorage.removeItem('dar_'+k);}catch(e){}});
   ['kpi','booking','sale','pjp'].forEach(g=>{
     try{
