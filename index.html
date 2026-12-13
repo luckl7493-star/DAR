@@ -439,7 +439,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 </div>
 
 <!-- FORGOT PASSWORD (admin) -->
-<div id="forgotModal" onclick="if(event.target===this)closeForgot()" style="position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px">
+<div id="forgotModal" onclick="if(event.target===this)closeForgot()" style="position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px">
   <div class="ad-box">
     <h3>🔑 Admin Password Reset</h3>
     <label class="lg-lbl">Admin ID</label>
@@ -554,17 +554,8 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   <div class="ds-wrap" id="homeStats"></div>
   <div class="sdm-grid" id="homeSDM"></div>
 
-  <div class="st">Menu</div>
-  <div class="qg">
-    <div class="qc qblue" onclick="goTo('page-kpi')"><div class="qi">🎯</div><div class="ql">KPI Report</div><div class="qs">SDM & PSR Wise</div></div>
-    <div class="qc qgrn" onclick="goTo('page-booking')"><div class="qi">📋</div><div class="ql">Booking (R331)</div><div class="qs">Order Data</div></div>
-    <div class="qc qamb" onclick="goTo('page-sale')"><div class="qi">🚚</div><div class="ql">Sale (R333)</div><div class="qs">Delivery Data</div></div>
-    <div class="qc qpur" onclick="goTo('page-compare')"><div class="qi">⚖️</div><div class="ql">Comparison</div><div class="qs">Booking vs Delivery</div></div>
-  </div>
-  <div class="qg" style="margin-top:7px">
-    <div class="qc qteal" onclick="goTo('page-route')"><div class="qi">🗺️</div><div class="ql">Route Wise</div><div class="qs">Pack-wise per Route</div></div>
-    <div class="qc qpur" onclick="goTo('page-pack')"><div class="qi">📦</div><div class="ql">Pack Wise</div><div class="qs">Select packs &amp; totals</div></div>
-  </div>
+
+  
 </div>
 
 <!-- ══════════════════ KPI ══════════════════ -->
@@ -1138,7 +1129,7 @@ function doLogin(){
   const users=loadUsers(); const u=users[id];
   if(!u){err.textContent='ID ya password galat hai';return;}
   if(u.blocked){err.textContent='Ye ID block hai. Admin se baat karein';return;}
-  if(u.lockUntil && u.lockUntil>Date.now()){err.textContent='Is ID par 48 ghante ka lock hai';return;}
+  if(u.lockUntil && u.lockUntil>Date.now()){err.textContent='Is ID par 48 ghante ka lock hai. 🔑 Forgot Password se turant unlock karein';return;}
   if(u.pass!==pw){
     u.fails=(u.fails||0)+1;
     if(u.fails>=5){
@@ -1157,7 +1148,8 @@ function doLogin(){
 }
 function enterApp(){
   const me=currentUser();
-  document.getElementById('loginScreen').classList.add('hide');
+  const ls=document.getElementById('loginScreen');
+  ls.classList.add('hide'); ls.style.display='none';
   buildMenu(me);
 }
 function buildMenu(me){
@@ -1168,7 +1160,8 @@ function buildMenu(me){
 }
 function doLogout(){
   sessionStorage.removeItem('dar_session');
-  document.getElementById('loginScreen').classList.remove('hide');
+  const ls2=document.getElementById('loginScreen');
+  ls2.classList.remove('hide'); ls2.style.display='';
   document.getElementById('lgId').value='';
   document.getElementById('lgPass').value='';
   closeAdmin();
