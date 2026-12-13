@@ -333,6 +333,15 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   #page-r709 .st{page-break-after:avoid}
   #page-r709 .ck-label{display:none !important}
 }
+/* ── DESKTOP: wide website layout (phones keep the app width) ── */
+@media (min-width:900px){
+  body{max-width:1180px !important;box-shadow:0 0 30px rgba(0,0,0,.12)}
+  #loginScreen{max-width:1180px !important}
+  #loginScreen .lg-logo{max-width:1180px !important;padding-top:48px}
+  #loginScreen .lg-box{max-width:460px !important}
+  .page{padding-bottom:20px}
+  .tw{overflow-x:auto}
+}
 /* ── ADMIN ── */
 #adminModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #adminModal.show{display:flex}
@@ -360,6 +369,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <label class="lg-lbl" for="lgPass">Password</label>
     <div class="pw-row"><input class="lg-in" id="lgPass" type="text" autocomplete="current-password" placeholder="Password likhein" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-tog" onclick="togPw('lgPass',this)">Hide</button></div>
     <button class="lg-btn" onclick="doLogin()">Login</button>
+    <button class="lg-btn" style="background:#ffffff;color:#0b1f3a" onclick="openForgot()">🔑 Forgot Password</button>
     <button class="lg-btn" id="installBtn" style="display:none;background:#fff;color:#0f766e;border:2px solid #fff" onclick="installApp()">📲 Install App</button>
     <div class="lg-err" id="lgErr"></div>
   </div>
@@ -428,6 +438,24 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   </div>
 </div>
 
+<!-- FORGOT PASSWORD (admin) -->
+<div id="forgotModal" onclick="if(event.target===this)closeForgot()" style="position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px">
+  <div class="ad-box">
+    <h3>🔑 Admin Password Reset</h3>
+    <label class="lg-lbl">Admin ID</label>
+    <input class="lg-in" id="fgId" type="text" placeholder="1000">
+    <label class="lg-lbl">Recovery Key</label>
+    <div class="pw-row"><input class="lg-in" id="fgKey" type="text" placeholder="Recovery key"><button type="button" class="pw-tog" onclick="togPw('fgKey',this)">Hide</button></div>
+    <label class="lg-lbl">Naya Password</label>
+    <div class="pw-row"><input class="lg-in" id="fgNew" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('fgNew',this)">Hide</button></div>
+    <label class="lg-lbl">Naya Password Dobara</label>
+    <div class="pw-row"><input class="lg-in" id="fgNew2" type="text" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('fgNew2',this)">Hide</button></div>
+    <button class="lg-btn" onclick="doForgot()">Password Reset Karein</button>
+    <div class="ad-msg" id="fgMsg"></div>
+    <button class="lg-btn" style="background:#64748b" onclick="closeForgot()">Band Karein</button>
+  </div>
+</div>
+
 <!-- ADMIN PANEL -->
 <div id="adminModal" onclick="if(event.target===this)closeAdmin()">
   <div class="ad-box">
@@ -453,6 +481,10 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       <button class="lg-btn" onclick="adReset()">Password Reset Karein</button>
     </div>
     <div class="ad-msg" id="adMsg"></div>
+    <div class="st" style="margin:12px 0 6px;font-size:12px">Admin Recovery Key</div>
+    <label class="lg-lbl">Naya Recovery Key (Forgot Password ke liye)</label>
+    <input class="lg-in" id="rkNew" type="text" placeholder="Naya recovery key">
+    <button class="lg-btn" onclick="adSetRecovery()">Recovery Key Save Karein</button>
     <div class="st" style="margin:12px 0 6px;font-size:12px">Saari IDs</div>
     <div class="u-list" id="uList"></div>
     <button class="lg-btn" style="background:#64748b" onclick="closeAdmin()">Band Karein</button>
@@ -1055,6 +1087,38 @@ if('serviceWorker' in navigator){
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 
+
+// ═══════════════════ ADMIN FORGOT PASSWORD ═══════════════════
+// Recovery key for the admin ID. Change it here if you want a different key.
+const ADMIN_RECOVERY_KEY_DEFAULT='DAR-RECOVER-2026';
+function getRecoveryKey(){
+  try{ return localStorage.getItem('dar_recovery_key') || ADMIN_RECOVERY_KEY_DEFAULT; }catch(e){ return ADMIN_RECOVERY_KEY_DEFAULT; }
+}
+function setRecoveryKey(k){ try{ localStorage.setItem('dar_recovery_key',k); }catch(e){} }
+function openForgot(){
+  ['fgId','fgKey','fgNew','fgNew2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fgMsg').textContent='';
+  document.getElementById('forgotModal').style.display='flex';
+}
+function closeForgot(){ document.getElementById('forgotModal').style.display='none'; }
+function doForgot(){
+  const id=document.getElementById('fgId').value.trim();
+  const key=document.getElementById('fgKey').value.trim();
+  const n1=document.getElementById('fgNew').value;
+  const n2=document.getElementById('fgNew2').value;
+  const m=document.getElementById('fgMsg');
+  const say=(t,ok)=>{m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');};
+  if(id!==ADMIN_ID){ say('Ye option sirf admin ID ke liye hai',false); return; }
+  if(key!==getRecoveryKey()){ say('Recovery key galat hai',false); return; }
+  if(!n1){ say('Naya password likhein',false); return; }
+  if(n1!==n2){ say('Dono naye password same nahi hain',false); return; }
+  const users=loadUsers();
+  users[ADMIN_ID].pass=n1; users[ADMIN_ID].fails=0; users[ADMIN_ID].lockUntil=0;
+  saveUsers(users);
+  say('✅ Admin ka password reset ho gaya. Ab naye password se login karein',true);
+  setTimeout(closeForgot,1500);
+}
+
 // ═══════════════════ LOGIN & USERS ═══════════════════
 // Users are stored in this browser. Admin account is created automatically on first open.
 const ADMIN_ID='1000', ADMIN_PASS='ABC12345';
@@ -1183,6 +1247,14 @@ function admDelete(id){
   delete users[id]; saveUsers(users);
   adMsg('ID '+id+' delete ho gayi',true);
   renderUserList();
+}
+function adSetRecovery(){
+  const me=currentUser(); if(!me||me.role!=='admin'){ adMsg('Sirf admin',false); return; }
+  const k=document.getElementById('rkNew').value.trim();
+  if(k.length<6){ adMsg('Recovery key kam se kam 6 characters ki ho',false); return; }
+  setRecoveryKey(k);
+  document.getElementById('rkNew').value='';
+  adMsg('✅ Recovery key save ho gayi',true);
 }
 function adMsg(t,ok){const m=document.getElementById('adMsg'); m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');}
 function nextUserId(users){

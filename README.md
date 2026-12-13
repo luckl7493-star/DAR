@@ -9,6 +9,7 @@ The DAR Group logo is built into index.html and appears at the top of the login 
 On the login screen, the **Install App** button appears when the browser allows installing (Chrome/Edge on Android, or desktop Chrome). On iPhone use Share > Add to Home Screen.
 
 ## Login
+- Admin forgot password: tap 🔑 Forgot Password on the login screen. Default recovery key: DAR-RECOVER-2026. The admin can change it from the Admin panel (Admin Recovery Key).
 - After 5 wrong passwords an ID is locked for 48 hours. Admin reset unlocks it at once.
 - Admin can Block / Activate or Delete any user ID (the admin ID is protected).
 - Admin ID: `1000` (the password is set in the file; change it after login from Change Password).
