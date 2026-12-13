@@ -23,3 +23,6 @@ R331 (Outlet Wise Sale Report), R333 (Sales Orders Dump), KPI (PJP KPI) and All 
 3. Open the Pages URL on the phone and tap Install App.
 
 Note: user IDs and uploaded data are stored in each browser, not on a server.
+
+## KPI checkboxes
+Unticked KPI columns stay unticked the next time the app is opened.

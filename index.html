@@ -316,6 +316,23 @@ body.dark .side{background:#111a2b;color:#e5e7eb;border-right-color:#e5e7eb}
 body.dark .side-item{background:#111a2b;color:#e5e7eb;border-color:#e5e7eb}
 body.dark .side-item:hover{background:#c9a255;color:#0b1f3a}
 body.dark .side-theme{border-top-color:#e5e7eb}
+/* ── PRINT: R709 report on A4, table headers repeat on every page ── */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff !important;max-width:none !important;box-shadow:none !important;margin:0 !important}
+  body *{visibility:hidden}
+  #page-r709,#page-r709 *{visibility:visible}
+  #page-r709{position:absolute;left:0;top:0;width:100%;margin:0 !important;box-shadow:none !important;border:none !important}
+  #page-r709 .card,#page-r709 .cb{border:none !important;box-shadow:none !important;padding:0 !important}
+  #page-r709 .no-print,#page-r709 #r709Filters,#page-r709 .upz{display:none !important}
+  #page-r709 table{width:100%;font-size:10px !important}
+  #page-r709 thead{display:table-header-group}
+  #page-r709 tfoot{display:table-footer-group}
+  #page-r709 tr{page-break-inside:avoid}
+  #page-r709 th{background:#e5e7eb !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #page-r709 .st{page-break-after:avoid}
+  #page-r709 .ck-label{display:none !important}
+}
 /* ── ADMIN ── */
 #adminModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #adminModal.show{display:flex}
@@ -375,12 +392,38 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   <button class="side-item" onclick="goSide('page-route')">Route</button>
   <button class="side-item" onclick="goSide('page-pack')">Pack</button>
   <button class="side-item" onclick="goSide('page-compare')">Compare</button>
+  <button class="side-item" onclick="goSide('page-r709')">R709</button>
   <button class="side-item" onclick="closeSide();openChgPw()">Change Password</button>
   <div class="side-theme">
     <div style="font-size:12px;font-weight:800;margin-bottom:6px">Theme</div>
     <div style="display:flex;gap:8px">
       <button class="side-item" style="flex:1;margin:0" onclick="setTheme('white')">White</button>
       <button class="side-item" style="flex:1;margin:0" onclick="setTheme('dark')">Dark</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ R709 — SCANNED BARCODES ══════════════════ -->
+<div class="page" id="page-r709">
+  <div class="card">
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--gl)">📱</div><div><h2>R709 Report</h2><div class="ch-sub">PSR wise scanned barcodes — duplicates removed</div></div></div></div>
+    <div class="cb">
+      <div id="r709Filters" style="margin-bottom:12px;padding:10px;border:1px solid #000"></div>
+      <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'r709old')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'r709old')">
+        <div class="up-ic">🕘</div>
+        <div class="up-txt"><strong>R709 Purani File</strong><br>Pehle wali file (comparison ke liye)</div>
+        <div class="fn" id="r709old-fn"></div>
+      </label>
+      <label class="upz" style="margin-top:10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'r709')">
+        <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'r709')">
+        <div class="up-ic">📱</div>
+        <div class="up-txt"><strong>R709 Nayi File</strong><br>Updated scanned barcodes</div>
+        <div class="fn" id="r709-fn"></div>
+      </label>
+      <div id="r709Info" class="ds-sub" style="margin:10px 0"></div>
+      <div id="r709Body"></div>
+      <div id="r709Cmp"></div>
     </div>
   </div>
 </div>
@@ -783,6 +826,217 @@ function setTheme(t){
 }
 (function(){ try{ setTheme(localStorage.getItem('dar_theme')==='dark'?'dark':'white'); }catch(e){} })();
 
+
+// ═══════════════════ R709 — PSR WISE + MONTH / YEAR FILTER + COMPARISON ═══════════════════
+let R709=null, R709OLD=null;
+const r709YSel=new Set(), r709MSel=new Set(), r709Psr=new Set();
+let r709OpenM=false, r709OpenY=false;
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function r709ParseDate(v){
+  if(v instanceof Date) return v.getTime();
+  const d=new Date(String(v==null?'':v).trim().replace(' ','T'));
+  return isNaN(d.getTime())?0:d.getTime();
+}
+function aggR709(sg){
+  const rows=gridToObjects(sg);
+  if(!rows.length) return null;
+  const hd=sg.heads;
+  const bcC=pickCol(hd,['BARCODE']), dtC=pickCol(hd,['CREATED ON']), scC=pickCol(hd,['SCANNED BY']);
+  const oidC=pickCol(hd,['OUTLET ID']), onC=pickCol(hd,['OUTLET NAME']), mC=pickCol(hd,['IS MANUAL']);
+  if(!bcC||!dtC||!scC) return null;
+  const all=rows.map(r=>({
+    bc:String(r[bcC]==null?'':r[bcC]).trim().replace(/\.0+$/,''),
+    oid:String(r[oidC]==null?'':r[oidC]).trim().replace(/\.0+$/,''),
+    on:String(r[onC]==null?'':r[onC]).trim(),
+    t:r709ParseDate(r[dtC]),
+    sc:String(r[scC]==null?'':r[scC]).trim(),
+    man:String(r[mC]==null?'':r[mC]).trim()
+  }));
+  all.sort((a,b)=>a.t-b.t);
+  return {total:all.length, rows:all};          // raw scans; duplicates are removed for the period chosen
+}
+function applyR709(a){ R709=a; }
+function applyR709Old(a){ R709OLD=a; }
+// Remove duplicate barcodes: a barcode is kept once (its earliest scan). Manual rows without barcode are kept.
+function r709Uniq(rows){
+  const seen={}, out=[];
+  rows.forEach(x=>{ if(!x.bc){ out.push(x); return; } if(seen[x.bc]) return; seen[x.bc]=1; out.push(x); });
+  return out;
+}
+function r709InSelectedPeriod(x){
+  const d=new Date(x.t);
+  if(r709YSel.size && !r709YSel.has(String(d.getFullYear()))) return false;
+  if(r709MSel.size && !r709MSel.has(String(d.getMonth()+1))) return false;
+  return true;
+}
+// Rows for the chosen month / year (raw), and the duplicate-free rows for that same period
+function r709Period(){
+  if(!R709) return {raw:[], uniq:[]};
+  const raw=R709.rows.filter(r709InSelectedPeriod);
+  return {raw:raw, uniq:r709Uniq(raw)};
+}
+function r709Fmt(t){
+  const d=new Date(t), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function r709SetFromSelect(kind,el){
+  const vals=Array.from(el.selectedOptions).map(o=>o.value);
+  const set=kind==='year'?r709YSel:r709MSel;
+  set.clear();
+  if(vals.length && vals.indexOf('all')<0) vals.forEach(v=>set.add(v));
+  r709Psr.clear();
+  renderR709();
+}
+function r709FilterClick(el){
+  const kind=el.dataset.kind, val=el.dataset.val;
+  const set=kind==='year'?r709YSel:r709MSel;
+  if(val==='all'){ set.clear(); }
+  else if(set.has(val)) set.delete(val);
+  else set.add(val);
+  r709Psr.clear();
+  renderR709();
+}
+function r709Click(el){
+  const set=r709Psr, v=el.dataset.val;
+  if(set.has(v)) set.delete(v); else set.add(v);
+  renderR709();
+}
+function r709Box(val,on,label){
+  return `<label class="ck-label${on?' checked':''}" data-val="${esc(val)}" onclick="r709Click(this)"><div class="ck-box">${on?'✓':''}</div>${esc(label)}</label>`;
+}
+function r709ByPsr(rows){
+  const by={}; rows.forEach(x=>{ by[x.sc]=(by[x.sc]||0)+1; });
+  return by;
+}
+function renderR709(){
+  const filt=document.getElementById('r709Filters'); if(!filt) return;
+  const info=document.getElementById('r709Info'), body=document.getElementById('r709Body');
+  const years=R709?[...new Set(R709.rows.map(x=>String(new Date(x.t).getFullYear())))].sort():[];
+  const monthsInFile=R709?[...new Set(R709.rows.map(x=>new Date(x.t).getMonth()+1))].sort((a,b)=>a-b):[1,2,3,4,5,6,7,8,9,10,11,12];
+  if(!R709){ info.textContent=''; body.innerHTML='<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Nayi R709 file upload karein</div>'; }
+  const optAll=(cur)=>`<option value="all"${cur.size?'':' selected'}>All</option>`;
+  const tick=(kind,val,on,label)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${val}" onclick="r709FilterClick(this)"><div class="ck-box">${on?'✅':''}</div>${label}</label>`;
+  const monthsAll=!r709MSel.size, yearsAll=!r709YSel.size;
+  const sumOf=(set,all)=>set.size? all.filter(v=>set.has(v)).map(v=>v).join(', ') : 'All';
+  const monthLabel=m=>MONTH_NAMES[m-1];
+  const row=(kind,val,on,label)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${val}" onclick="r709FilterClick(this)" style="margin:4px 0;display:flex;width:100%"><div class="ck-box">${on?'✅':''}</div>${label}</label>`;
+  const mNames=monthsInFile.map(m=>monthLabel(m));
+  const mSummary=r709MSel.size? [...r709MSel].map(v=>monthLabel(+v)).join(', ') : 'All';
+  const ySummary=r709YSel.size? [...r709YSel].join(', ') : 'All';
+  filt.innerHTML=`
+    <div style="font-size:13px;font-weight:800;margin-bottom:8px">Filter</div>
+    <details id="r709DMonth" ${r709OpenM?'open':''} ontoggle="r709OpenM=this.open" style="border:1px solid #000;margin-bottom:8px;background:#fff">
+      <summary style="padding:9px 10px;font-weight:800;cursor:pointer;list-style:none">Month: <span style="font-weight:700">${esc(mSummary)}</span> &#9662;</summary>
+      <div style="padding:6px 10px 10px;border-top:1px solid #000">
+        ${row('month','all',!r709MSel.size,'All')}
+        ${monthsInFile.map(m=>row('month',String(m),r709MSel.has(String(m)),monthLabel(m))).join('')}
+      </div>
+    </details>
+    <details id="r709DYear" ${r709OpenY?'open':''} ontoggle="r709OpenY=this.open" style="border:1px solid #000;background:#fff">
+      <summary style="padding:9px 10px;font-weight:800;cursor:pointer;list-style:none">Year: <span style="font-weight:700">${esc(ySummary)}</span> &#9662;</summary>
+      <div style="padding:6px 10px 10px;border-top:1px solid #000">
+        ${row('year','all',!r709YSel.size,'All')}
+        ${years.map(y=>row('year',y,r709YSel.has(y),y)).join('')}
+      </div>
+    </details>`;
+
+  const per=r709Period();
+  info.innerHTML=`Scans in period: ${N(per.raw.length)} &nbsp;|&nbsp; Duplicates removed: ${N(per.raw.length-per.uniq.length)} &nbsp;|&nbsp; Unique barcodes: ${N(per.uniq.length)}`;
+
+  // PSR wise total for the selected period (duplicates removed inside the period)
+  const by=r709ByPsr(per.uniq);
+  const psrs=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  const cell='padding:6px 8px;text-align:center;font-size:12px';
+  let h='<div class="st" style="margin-top:6px">PSR Wise Total</div><div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Unique Barcodes</th></tr></thead><tbody>';
+  if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Is period mein koi scan nahi</td></tr>';
+  psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(by[n])}</td></tr>`; });
+  h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="${cell};font-weight:900">${N(per.uniq.length)}</td></tr></tbody></table></div>`;
+
+  // PSR select -> outlet code, outlet name, barcode
+  h+='<div class="st" style="margin-top:14px">PSR select karein</div>';
+  h+='<div class="ck-group">'+psrs.map(n=>r709Box(n,r709Psr.has(n),n)).join('')+'</div>';
+  if(!r709Psr.size){
+    h+='<div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">PSR select karein, outlet code, naam aur barcode yahan aayenge</div>';
+  } else {
+    const sel=per.uniq.filter(x=>r709Psr.has(x.sc));
+    h+='<div class="tw" style="margin-top:8px"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
+    if(!sel.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Is selection mein data nahi</td></tr>';
+    sel.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc||'Manual')}</td></tr>`; });
+    h+=`<tr class="total-row"><td colspan="2" style="font-weight:800">Selected PSR total</td><td style="font-weight:900">${N(sel.length)}</td></tr></tbody></table></div>`;
+  }
+  h+=`<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="printR709()"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709()"><span class="cap-ic">📥</span>Excel</button></div>`;
+  body.innerHTML=h;
+  renderR709Cmp();
+}
+function r709Compare(){
+  const oldU=r709Uniq(R709OLD.rows), newU=r709Uniq(R709.rows);
+  const oldMap={}, newMap={};
+  oldU.forEach(x=>{ if(x.bc) oldMap[x.bc]=x; });
+  newU.forEach(x=>{ if(x.bc) newMap[x.bc]=x; });
+  return {
+    oldU:oldU, newU:newU,
+    remaining:oldU.filter(x=>x.bc && !newMap[x.bc]),   // in old file, not in updated file = still to scan
+    newly:newU.filter(x=>x.bc && !oldMap[x.bc])        // in updated file, not in old file = scanned now
+  };
+}
+function renderR709Cmp(){
+  const el=document.getElementById('r709Cmp'); if(!el) return;
+  if(!R709||!R709OLD){
+    el.innerHTML='<div class="st" style="margin-top:16px">Comparison</div><div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">Purani aur nayi dono files upload karein</div>';
+    return;
+  }
+  const c=r709Compare(), rem=c.remaining;
+  const byOld=r709ByPsr(rem);
+  const psrs=Object.keys(byOld).sort((a,b)=>byOld[b]-byOld[a]);
+  const cell='padding:6px 8px;text-align:center;font-size:12px';
+  let h=`<div class="st" style="margin-top:16px">Comparison (Purani vs Nayi)</div>
+    <div class="ds-sub" style="margin:6px 0">Purani file mein: ${N(c.oldU.length)} &nbsp;|&nbsp; Nayi file mein: ${N(c.newU.length)} &nbsp;|&nbsp; Baaki scan hone wale: ${N(rem.length)} &nbsp;|&nbsp; Nayi scan hue: ${N(c.newly.length)}</div>`;
+  h+='<div class="st" style="margin-top:8px">Baaki scan hone wale — PSR wise</div><div class="tw"><table class="dt"><thead><tr><th>PSR (purani file)</th><th style="text-align:center">Baaki</th></tr></thead><tbody>';
+  if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Koi baaki barcode nahi</td></tr>';
+  psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(byOld[n])}</td></tr>`; });
+  h+=`<tr class="total-row"><td style="font-weight:800">Total baaki</td><td style="${cell};font-weight:900">${N(rem.length)}</td></tr></tbody></table></div>`;
+  h+='<div class="st" style="margin-top:12px">Baaki barcodes — outlet code, naam aur barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
+  rem.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
+  h+='</tbody></table></div>';
+  h+=`<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="printR709()"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709Cmp()"><span class="cap-ic">📥</span>Excel</button></div>`;
+  el.innerHTML=h;
+}
+function printR709(){
+  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  window.print();
+}
+function exportR709(){
+  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  const per=r709Period();
+  const sel=r709Psr.size?per.uniq.filter(x=>r709Psr.has(x.sc)):per.uniq;
+  const by=r709ByPsr(per.uniq);
+  const aoa=[['R709 — PSR wise scanned barcodes (duplicates removed in the selected period)'],
+             ['Scans in period',per.raw.length,'Duplicates removed',per.raw.length-per.uniq.length,'Unique barcodes',per.uniq.length],
+             [],['PSR','Unique Barcodes']];
+  Object.keys(by).sort((a,b)=>by[b]-by[a]).forEach(n=>aoa.push([n,by[n]]));
+  aoa.push(['Total',per.uniq.length]);
+  aoa.push([]);
+  aoa.push(['Outlet Code','Outlet Name','Barcode','Created On','PSR','Is Manual']);
+  sel.forEach(x=>aoa.push([x.oid,x.on,x.bc,r709Fmt(x.t),x.sc,x.man]));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'R709 Report');
+  XLSX.writeFile(wb,'R709_Report.xlsx');
+}
+function exportR709Cmp(){
+  if(!R709||!R709OLD) return;
+  const c=r709Compare();
+  const aoa=[['R709 Comparison — Purani vs Nayi'],['Baaki scan hone wale',c.remaining.length,'Nayi scan hue',c.newly.length],[],
+             ['Baaki (still to scan)'],['Outlet Code','Outlet Name','Barcode','PSR (purani file)']];
+  c.remaining.forEach(x=>aoa.push([x.oid,x.on,x.bc,x.sc]));
+  aoa.push([]);
+  aoa.push(['Nayi scan hue (newly scanned)']);
+  aoa.push(['Outlet Code','Outlet Name','Barcode','Created On','PSR']);
+  c.newly.forEach(x=>aoa.push([x.oid,x.on,x.bc,r709Fmt(x.t),x.sc]));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Comparison');
+  XLSX.writeFile(wb,'R709_Comparison.xlsx');
+}
+
 // ═══════════════════ INSTALL APP (PWA) ═══════════════════
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){
@@ -996,12 +1250,14 @@ const titles={
   'page-sale':['🚚 Sale / Delivery','R333 — 01/11/2026-19/11/2026'],
   'page-compare':['⚖️ Comparison','Booking vs Delivery'],
   'page-pjp':['🗂️ All PJP','R369 — Total Outlets'],
+  'page-r709':['📱 R709','Scanned barcodes — duplicates removed'],
   'page-route':['🗺️ Route Wise','Pack-wise Booking'],
   'page-pack':['📦 Pack Wise','Select packs — booking & total'],
 };
 
 let hist=[];
 function goTo(id, fromBack){
+  if(id==='page-r709') setTimeout(renderR709,0);
   if(!fromBack && cur && cur!==id) hist.push(cur);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
@@ -1037,10 +1293,28 @@ function toggleComp(){
   renderKPI();
 }
 
+// KPI column checkboxes: the ticked / unticked state is saved and kept next time
+function saveKpiCols(){
+  const st={};
+  document.querySelectorAll('#kpiCols .ck-label').forEach(l=>{ st[l.dataset.col]=l.classList.contains('checked'); });
+  try{ localStorage.setItem('dar_kpi_cols',JSON.stringify(st)); }catch(e){}
+}
+function restoreKpiCols(){
+  let st=null;
+  try{ st=JSON.parse(localStorage.getItem('dar_kpi_cols')||'null'); }catch(e){}
+  if(!st) return;
+  document.querySelectorAll('#kpiCols .ck-label').forEach(l=>{
+    const on=st[l.dataset.col];
+    if(on===undefined) return;
+    l.classList.toggle('checked',!!on);
+    l.querySelector('.ck-box').textContent=on?'✓':'';
+  });
+}
 document.querySelectorAll('.ck-label').forEach(lbl=>{
   lbl.onclick=()=>{
     lbl.classList.toggle('checked');
     lbl.querySelector('.ck-box').textContent=lbl.classList.contains('checked')?'✓':'';
+    if(lbl.closest('#kpiCols')) saveKpiCols();
     renderKPI();
   };
 });
@@ -1063,6 +1337,7 @@ function sdmColor(sdm){return sdm==='Aqeel Ahmed'?'var(--blue)':'var(--green)'}
 function sdmBadge(sdm){return sdm==='Aqeel Ahmed'?'b-blue':'b-grn'}
 
 function renderKPI(){
+  if(!window._kpiColsRestored){ restoreKpiCols(); window._kpiColsRestored=true; }
   if(!UP.kpi){document.getElementById('sdmTbl').innerHTML='';document.getElementById('psrTbl').innerHTML='';return;}
   const allChecked=[...document.querySelectorAll('.ck-label.checked')].map(l=>l.dataset.col);
   const cols=allChecked.filter(c=>c!=='sdmCol' && colDefs[c]); // only real KPI columns
@@ -1607,9 +1882,9 @@ function renderSaleReport(){
 }
 
 // ═══════════════════ FILE HANDLERS ═══════════════════
-const GROUP={kpi:'kpi',booking:'booking',cmpB:'booking',route:'booking',pack:'booking',sale:'sale',cmpS:'sale',pjp:'pjp'};
-const fnMap={kpi:'kpi-fn',booking:'booking-fn',sale:'sale-fn',cmpB:'cmpB-fn',cmpS:'cmpS-fn',route:'route-fn',pack:'pack-fn',pjp:'pjp-fn'};
-const lblMap={kpi:'🎯 KPI',booking:'📋 R331',sale:'🚚 R333',cmpB:'📋 R331',cmpS:'🚚 R333',route:'📋 R331',pack:'📋 R331'};
+const GROUP={kpi:'kpi',booking:'booking',cmpB:'booking',route:'booking',pack:'booking',sale:'sale',cmpS:'sale',pjp:'pjp',r709:'r709',r709old:'r709old'};
+const fnMap={kpi:'kpi-fn',booking:'booking-fn',sale:'sale-fn',cmpB:'cmpB-fn',cmpS:'cmpS-fn',route:'route-fn',pack:'pack-fn',pjp:'pjp-fn',r709:'r709-fn',r709old:'r709old-fn'};
+const lblMap={r709old:'🕘 R709 Purani',r709:'📱 R709',kpi:'🎯 KPI',booking:'📋 R331',sale:'🚚 R333',cmpB:'📋 R331',cmpS:'🚚 R333',route:'📋 R331',pack:'📋 R331'};
 function setFileLabels(group,text){
   Object.keys(GROUP).filter(t=>GROUP[t]===group).forEach(t=>{
     const el=document.getElementById(fnMap[t]);if(el){el.textContent=text;el.style.display='block';}
@@ -1815,14 +2090,14 @@ function saveGroup(g,obj){
 function updateHeaderDate(){
   const el=document.getElementById('hDate'); if(!el) return;
   let best=0;
-  ['kpi','booking','sale','pjp'].forEach(g=>{
+  ['kpi','booking','sale','pjp','r709','r709old'].forEach(g=>{
     try{const o=JSON.parse(localStorage.getItem('dar_'+g)||'null'); if(o&&o.ts&&o.ts>best) best=o.ts;}catch(e){}
   });
   if(!best){el.textContent='Dist: 101041 Wazirabad';return;}
   const d=new Date(best), p=n=>String(n).padStart(2,'0');
   el.textContent='Updated: '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — Dist: 101041 Wazirabad';
 }
-function renderAll(){updateHeaderDate();renderPjp();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
+function renderAll(){updateHeaderDate();renderPjp();renderR709();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
 
 function processFile(f,type){
   const g=GROUP[type];
@@ -1851,6 +2126,18 @@ function processFile(f,type){
         applyBooking(a);
         saveGroup('booking',{v:3,fileName:f.name,uploadTime:stamp,agg:a});
         msg='📋 R331 updated — '+Object.keys(a).length+' routes';
+      }else if(g==='r709old'){
+        const a=aggR709(sg);
+        if(!a){fail('Ye R709 file nahi lag rahi (BarCode / Created On / Scanned By column nahi mile)');return;}
+        applyR709Old(a); UP.r709old=true; renderR709Cmp();
+        saveGroup('r709old',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
+        msg='🕘 R709 purani file — '+N(a.unique)+' unique';
+      }else if(g==='r709'){
+        const a=aggR709(sg);
+        if(!a){fail('Ye R709 file nahi lag rahi (BarCode / Created On / Scanned By column nahi mile)');return;}
+        applyR709(a); UP.r709=true; renderR709();
+        saveGroup('r709',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
+        msg='📱 R709 updated — '+N(a.unique)+' unique barcodes ('+N(a.dup)+' duplicates removed)';
       }else if(g==='pjp'){
         const a=aggPjp(sg);
         if(!a){fail('Ye R369 (All PJP) file nahi lag rahi (Sales officer / SDM column nahi mila)');return;}
@@ -1875,16 +2162,22 @@ function processFile(f,type){
 }
 
 // Upload flags: nothing from a group is shown until its report is uploaded
-const UP={kpi:false,booking:false,sale:false,pjp:false};
+const UP={kpi:false,booking:false,sale:false,pjp:false,r709:false,r709old:false};
 // ── LOAD SAVED DATA ON STARTUP ──
 function loadSavedData(){
   if(!localStorage.getItem('dar_routing_v3')){['booking','sale','cmpB','cmpS','route','pack'].forEach(k=>{try{localStorage.removeItem('dar_'+k);}catch(e){}});localStorage.setItem('dar_routing_v3','1');}
   ['cmpB','cmpS','route','pack','hist_kpi','hist_booking','hist_sale','hist_cmpB','hist_cmpS','hist_route'].forEach(k=>{try{localStorage.removeItem('dar_'+k);}catch(e){}});
-  ['kpi','booking','sale','pjp'].forEach(g=>{
+  ['kpi','booking','sale','pjp','r709','r709old'].forEach(g=>{
     try{
       const raw=localStorage.getItem('dar_'+g);if(!raw)return;
       const o=JSON.parse(raw);
-      if(g==='pjp'){
+      if(g==='r709old'){
+        if(!o||o.v!==2||!o.agg){localStorage.removeItem('dar_r709old');return;}
+        applyR709Old(o.agg); UP.r709old=true; renderR709Cmp();
+      }else if(g==='r709'){
+        if(!o||o.v!==2||!o.agg){localStorage.removeItem('dar_r709');return;}
+        applyR709(o.agg); UP.r709=true; renderR709();
+      }else if(g==='pjp'){
         if(!o||o.v!==2||!o.agg){localStorage.removeItem('dar_pjp');return;}
         applyPjp(o.agg); UP.pjp=true; renderPjp();
       }else if(g==='kpi'){
