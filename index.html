@@ -1202,6 +1202,7 @@ function openForgot(){
 }
 function closeForgot(){ document.getElementById('forgotModal').style.display='none'; }
 function doForgot(){
+  if(sbOn()){ forgotSB(); return; }
   const id=document.getElementById('fgId').value.trim();
   const key=document.getElementById('fgKey').value.trim();
   const n1=document.getElementById('fgNew').value;
@@ -1217,6 +1218,89 @@ function doForgot(){
   saveUsers(users);
   say('✅ Admin ka password reset ho gaya. Ab naye password se login karein',true);
   setTimeout(closeForgot,1500);
+}
+
+
+// ═══════════════════ SUPABASE (shared server for all devices) ═══════════════════
+// Paste your Project URL and anon public key here. Leave empty to use this device only.
+const SB_URL='https://sadrrbvccpgzyjhaswcy.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhZHJyYnZjY3BnenlqaGFzd2N5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjMwNjEsImV4cCI6MjExMjg5OTA2MX0.88Q9d_e5AwCPLBGiuALxCOleRcEPp53dlz8CkiZQMXE';
+let SB_ADMIN_PASS='';   // kept in memory only, for admin actions in this session
+function sbOn(){ return !!SB_URL && !!SB_KEY; }
+async function sbRpc(fn,args){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(!r.ok) throw new Error('Server error '+r.status);
+  return r.json();
+}
+function sbAdminArgs(){ const me=currentUser(); return {a_id:me?me.id:'', a_pass:SB_ADMIN_PASS}; }
+async function doLoginSB(){
+  const id=document.getElementById('lgId').value.trim(), pw=document.getElementById('lgPass').value;
+  const err=document.getElementById('lgErr');
+  if(!id||!pw){ err.textContent='ID aur password dono likhein'; return; }
+  try{
+    const res=await sbRpc('app_login',{p_id:id,p_pass:pw});
+    if(!res.ok){ err.textContent=res.msg; return; }
+    try{ localStorage.setItem('dar_session',JSON.stringify({id:res.id,role:res.role,name:res.name||'',exp:nextMidnight()})); }catch(e){}
+    SB_ADMIN_PASS = res.role==='admin' ? pw : '';
+    err.textContent=''; document.getElementById('lgPass').value='';
+    enterApp(); scheduleMidnightLogout();
+  }catch(e){ err.textContent='Server se connect nahi ho saka. Internet check karein'; }
+}
+async function sbCall(fn,args,onDone){
+  try{ const res=await sbRpc(fn,args); onDone(res); }
+  catch(e){ adMsg('Server se connect nahi ho saka',false); }
+}
+function adCreateSB(){
+  const id=document.getElementById('crId').value.trim(), name=document.getElementById('crName').value.trim(), pw=document.getElementById('crPass').value;
+  sbCall('app_create_user',Object.assign(sbAdminArgs(),{p_name:name,p_pass:pw,p_id:id||null}),function(res){
+    adMsg(res.msg,res.ok);
+    if(res.ok){ document.getElementById('crId').value=''; document.getElementById('crName').value=''; document.getElementById('crPass').value=''; renderUserList(); }
+  });
+}
+function adResetSB(){
+  const t=document.getElementById('rsId').value.trim(), np=document.getElementById('rsPass').value;
+  sbCall('app_reset_password',Object.assign(sbAdminArgs(),{t_id:t,new_pass:np}),function(res){
+    adMsg(res.msg,res.ok);
+    if(res.ok){ document.getElementById('rsId').value=''; document.getElementById('rsPass').value=''; renderUserList(); }
+  });
+}
+function admBlockSB(id,block){
+  sbCall('app_set_blocked',Object.assign(sbAdminArgs(),{t_id:id,b:block}),function(res){ adMsg(res.msg,res.ok); renderUserList(); });
+}
+function admDeleteSB(id){
+  if(!confirm('ID '+id+' delete karein?')) return;
+  sbCall('app_delete_user',Object.assign(sbAdminArgs(),{t_id:id}),function(res){ adMsg(res.msg,res.ok); renderUserList(); });
+}
+function renderUserListSB(){
+  const box=document.getElementById('uList'); if(!box) return;
+  sbCall('app_list_users',sbAdminArgs(),function(res){
+    if(!res.ok){ box.innerHTML='<div class="u-row">'+esc(res.msg)+'</div>'; return; }
+    box.innerHTML=(res.users||[]).map(u=>{
+      const st=u.blocked?'Blocked':'Active';
+      const acts=u.role==='admin'?'<span style="color:var(--mid)">Admin</span>':
+        `<button class="cap-btn" onclick="admBlockSB('${esc(u.id)}',${!u.blocked})">${u.blocked?'Active karein':'Block karein'}</button><button class="cap-btn" onclick="admDeleteSB('${esc(u.id)}')">Delete</button>`;
+      return `<div class="u-row" style="flex-wrap:wrap;gap:6px"><span><strong>${esc(u.id)}</strong> — ${esc(u.name||'-')} (${st})</span><span style="display:flex;gap:6px;flex-wrap:wrap">${acts}</span></div>`;
+    }).join('');
+  });
+}
+function chgPwSB(){
+  const me=currentUser(); const old=document.getElementById('cpOld').value, n1=document.getElementById('cpNew').value, n2=document.getElementById('cpNew2').value;
+  const m=document.getElementById('cpMsg');
+  if(n1!==n2){ m.textContent='Naya password dono boxes mein same nahi hai'; m.className='ad-msg bad'; return; }
+  sbRpc('app_change_password',{p_id:me.id,old_pass:old,new_pass:n1}).then(function(res){
+    m.textContent=res.msg; m.className='ad-msg '+(res.ok?'ok':'bad');
+    if(res.ok && me.role==='admin') SB_ADMIN_PASS=n1;
+  }).catch(function(){ m.textContent='Server se connect nahi ho saka'; m.className='ad-msg bad'; });
+}
+function forgotSB(){
+  const id=document.getElementById('fgId').value.trim(), key=document.getElementById('fgKey').value.trim(), n1=document.getElementById('fgNew').value, n2=document.getElementById('fgNew2').value;
+  const m=document.getElementById('fgMsg');
+  if(id!=='1000'){ m.textContent='Ye option sirf admin ID ke liye hai'; m.className='ad-msg bad'; return; }
+  if(n1!==n2){ m.textContent='Dono naye password same nahi hain'; m.className='ad-msg bad'; return; }
+  sbRpc('app_forgot_reset',{p_key:key,new_pass:n1}).then(function(res){
+    m.textContent=res.msg; m.className='ad-msg '+(res.ok?'ok':'bad');
+    if(res.ok){ setTimeout(closeForgot,1500); }
+  }).catch(function(){ m.textContent='Server se connect nahi ho saka'; m.className='ad-msg bad'; });
 }
 
 // ═══════════════════ LOGIN & USERS ═══════════════════
@@ -1255,12 +1339,13 @@ function logoutNow(auto){
   closeAdmin(); closeSide();
 }
 function doLogin(){
+  if(sbOn()){ doLoginSB(); return; }
   const id=document.getElementById('lgId').value.trim();
   const pw=document.getElementById('lgPass').value;
   const err=document.getElementById('lgErr');
   if(!id||!pw){err.textContent='ID aur password dono likhein';return;}
   const users=loadUsers(); const u=users[id];
-  if(!u){err.textContent='ID ya password galat hai';return;}
+  if(!u){err.textContent='Wrong ID. Ye ID maujood nahi hai';return;}
   if(u.blocked){err.textContent='Ye ID block hai. Admin se baat karein';return;}
   if(u.lockUntil && u.lockUntil>Date.now()){err.textContent='Is ID par 48 ghante ka lock hai. 🔑 Forgot Password se turant unlock karein';return;}
   if(u.pass!==pw){
@@ -1302,6 +1387,7 @@ function doLogout(){
   closeAdmin();
 }
 function openAdmin(){
+  if(sbOn() && !SB_ADMIN_PASS){ SB_ADMIN_PASS=prompt('Admin password dobara likhein') || ''; if(!SB_ADMIN_PASS) return; }
   const me=currentUser();
   if(!me||me.role!=='admin'){alert('Sirf admin ye kar sakta hai');return;}
   document.getElementById('adminModal').classList.add('show');
@@ -1325,6 +1411,7 @@ function openChgPw(){
 }
 function closeChgPw(){ document.getElementById('chgModal').style.display='none'; }
 function doChgPw(){
+  if(sbOn()){ chgPwSB(); return; }
   const me=currentUser(); if(!me){return;}
   const old=document.getElementById('cpOld').value;
   const n1=document.getElementById('cpNew').value;
@@ -1349,6 +1436,7 @@ function togPw(inputId,btn){
   btn.textContent=showing?'Show':'Hide';
 }
 function renderUserList(){
+  if(sbOn()){ renderUserListSB(); return; }
   const box=document.getElementById('uList'); if(!box) return;
   const users=loadUsers();
   box.innerHTML=Object.keys(users).sort().map(id=>{
@@ -1360,6 +1448,7 @@ function renderUserList(){
   }).join('');
 }
 function admBlock(id){
+  if(sbOn()){ admBlockSB(id,!(loadUsers()[id]||{}).blocked); return; }
   const me=currentUser(); if(!me||me.role!=='admin') return;
   const users=loadUsers(); const u=users[id];
   if(!u||u.role==='admin') return;
@@ -1368,6 +1457,7 @@ function admBlock(id){
   renderUserList();
 }
 function admDelete(id){
+  if(sbOn()){ admDeleteSB(id); return; }
   const me=currentUser(); if(!me||me.role!=='admin') return;
   const users=loadUsers(); const u=users[id];
   if(!u||u.role==='admin') return;
@@ -1391,6 +1481,7 @@ function nextUserId(users){
   return String(max+1);
 }
 function adCreate(){
+  if(sbOn()){ adCreateSB(); return; }
   const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
   let id=document.getElementById('crId').value.trim();
   const name=document.getElementById('crName').value.trim();
@@ -1407,6 +1498,7 @@ function adCreate(){
   renderUserList();
 }
 function adReset(){
+  if(sbOn()){ adResetSB(); return; }
   const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
   const id=document.getElementById('rsId').value.trim();
   const pw=document.getElementById('rsPass').value;
