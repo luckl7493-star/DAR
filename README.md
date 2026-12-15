@@ -27,3 +27,6 @@ Note: user IDs and uploaded data are stored in each browser, not on a server.
 
 ## KPI checkboxes
 Unticked KPI columns stay unticked the next time the app is opened.
+
+## Session
+Login stays until 12:00 AM (midnight, device time). Then the app logs out automatically. Users can also log out any time with Logout.

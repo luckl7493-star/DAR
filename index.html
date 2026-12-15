@@ -342,6 +342,13 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   .page{padding-bottom:20px}
   .tw{overflow-x:auto}
 }
+/* ── PRINT ONE BLOCK ── */
+@media print{
+  body.pp-mode #r709Cmp{display:none !important}
+  body.pp-mode #page-r709 .pp-part:not(.pp-on){display:none !important}
+}
+/* ── REMOVE UPLOADED FILE ── */
+.rm-btn{display:inline-block;margin-top:6px;padding:4px 10px;border:1px solid #b91c1c;background:#fff;color:#b91c1c;font-size:11px;font-weight:800;cursor:pointer;border-radius:0}
 /* ── ADMIN ── */
 #adminModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #adminModal.show{display:flex}
@@ -355,6 +362,16 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 </style>
 </head>
 <body>
+<!-- HEADER: buttons only -->
+<div class="hdr">
+  <div class="hdr-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
+    <button class="cap-btn" onclick="openSide()">☰ Menu</button>
+    <button class="cap-btn" id="backBtn" onclick="goBack()">◀ Back</button>
+    <span id="hdrAcct" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"></span>
+  </div>
+  <div style="display:none"><h1 id="hTitle"></h1><p id="hSub"></p><div id="hDate"></div></div>
+</div>
+
 
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
@@ -363,11 +380,11 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   </div>
   <div class="lg-box">
     <h2>🔐 DAR Login</h2>
-    <p>ID aur password se login karein</p>
+    <p>Daily Analysis Reporting</p>
     <label class="lg-lbl" for="lgId">ID</label>
-    <input class="lg-in" id="lgId" type="text" autocomplete="username" placeholder="ID likhein (jaise 1000)" onkeydown="if(event.key==='Enter')doLogin()">
+    <input class="lg-in" id="lgId" type="text" name="dar-login-id" autocomplete="off" value="" onkeydown="if(event.key==='Enter')doLogin()">
     <label class="lg-lbl" for="lgPass">Password</label>
-    <div class="pw-row"><input class="lg-in" id="lgPass" type="text" autocomplete="current-password" placeholder="Password likhein" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-tog" onclick="togPw('lgPass',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="lgPass" type="password" name="dar-login-pass" autocomplete="new-password" value="" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-tog" onclick="togPw('lgPass',this)">Show</button></div>
     <button class="lg-btn" onclick="doLogin()">Login</button>
     <button class="lg-btn" style="background:#ffffff;color:#0b1f3a" onclick="openForgot()">🔑 Forgot Password</button>
     <button class="lg-btn" id="installBtn" style="display:none;background:#fff;color:#0f766e;border:2px solid #fff" onclick="installApp()">📲 Install App</button>
@@ -380,11 +397,11 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   <div class="ad-box">
     <h3>Password Change Karein</h3>
     <label class="lg-lbl">Purana Password</label>
-    <div class="pw-row"><input class="lg-in" id="cpOld" type="text" placeholder="Purana password"><button type="button" class="pw-tog" onclick="togPw('cpOld',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="cpOld" type="password" placeholder="Purana password"><button type="button" class="pw-tog" onclick="togPw('cpOld',this)">Show</button></div>
     <label class="lg-lbl">Naya Password</label>
-    <div class="pw-row"><input class="lg-in" id="cpNew" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('cpNew',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="cpNew" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('cpNew',this)">Show</button></div>
     <label class="lg-lbl">Naya Password Dobara</label>
-    <div class="pw-row"><input class="lg-in" id="cpNew2" type="text" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('cpNew2',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="cpNew2" type="password" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('cpNew2',this)">Show</button></div>
     <button class="lg-btn" onclick="doChgPw()">Password Change Karein</button>
     <div class="ad-msg" id="cpMsg"></div>
     <button class="lg-btn" style="background:#64748b" onclick="closeChgPw()">Band Karein</button>
@@ -443,13 +460,13 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   <div class="ad-box">
     <h3>🔑 Admin Password Reset</h3>
     <label class="lg-lbl">Admin ID</label>
-    <input class="lg-in" id="fgId" type="text" placeholder="1000">
+    <input class="lg-in" id="fgId" type="text">
     <label class="lg-lbl">Recovery Key</label>
-    <div class="pw-row"><input class="lg-in" id="fgKey" type="text" placeholder="Recovery key"><button type="button" class="pw-tog" onclick="togPw('fgKey',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="fgKey" type="password" placeholder="Recovery key"><button type="button" class="pw-tog" onclick="togPw('fgKey',this)">Show</button></div>
     <label class="lg-lbl">Naya Password</label>
-    <div class="pw-row"><input class="lg-in" id="fgNew" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('fgNew',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="fgNew" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('fgNew',this)">Show</button></div>
     <label class="lg-lbl">Naya Password Dobara</label>
-    <div class="pw-row"><input class="lg-in" id="fgNew2" type="text" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('fgNew2',this)">Hide</button></div>
+    <div class="pw-row"><input class="lg-in" id="fgNew2" type="password" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('fgNew2',this)">Show</button></div>
     <button class="lg-btn" onclick="doForgot()">Password Reset Karein</button>
     <div class="ad-msg" id="fgMsg"></div>
     <button class="lg-btn" style="background:#64748b" onclick="closeForgot()">Band Karein</button>
@@ -470,14 +487,14 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       <label class="lg-lbl">Naam (jis ka ID hai)</label>
       <input class="lg-in" id="crName" type="text" placeholder="Naam likhein">
       <label class="lg-lbl">Password (koi bhi)</label>
-      <div class="pw-row"><input class="lg-in" id="crPass" type="text" placeholder="Password"><button type="button" class="pw-tog" onclick="togPw('crPass',this)">Hide</button></div>
+      <div class="pw-row"><input class="lg-in" id="crPass" type="password" placeholder="Password"><button type="button" class="pw-tog" onclick="togPw('crPass',this)">Show</button></div>
       <button class="lg-btn" onclick="adCreate()">ID Create Karein</button>
     </div>
     <div id="adReset" style="display:none">
       <label class="lg-lbl">ID jiska password reset karna hai</label>
       <input class="lg-in" id="rsId" type="text" inputmode="numeric" placeholder="ID">
       <label class="lg-lbl">Naya Password</label>
-      <div class="pw-row"><input class="lg-in" id="rsPass" type="text" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('rsPass',this)">Hide</button></div>
+      <div class="pw-row"><input class="lg-in" id="rsPass" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('rsPass',this)">Show</button></div>
       <button class="lg-btn" onclick="adReset()">Password Reset Karein</button>
     </div>
     <div class="ad-msg" id="adMsg"></div>
@@ -492,15 +509,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 </div>
 
 
-<!-- HEADER: buttons only -->
-<div class="hdr">
-  <div class="hdr-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
-    <button class="cap-btn" onclick="openSide()">☰ Menu</button>
-    <button class="cap-btn" id="backBtn" onclick="goBack()">◀ Back</button>
-    <span id="hdrAcct" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"></span>
-  </div>
-  <div style="display:none"><h1 id="hTitle"></h1><p id="hSub"></p><div id="hDate"></div></div>
-</div>
+
 
 <div class="toast" id="toast"></div>
 
@@ -546,6 +555,8 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <button class="share-close" onclick="closeShare()">Cancel</button>
   </div>
 </div>
+
+
 
 <!-- ══════════════════ HOME ══════════════════ -->
 <div class="page active" id="page-home">
@@ -787,6 +798,8 @@ body.dark .side-theme{border-top-color:#e5e7eb}
             <button class="cap-btn" onclick="brandAll(false)">✖ Sab Clear</button>
           </div>
           <div class="ck-group" id="brandChecks"></div>
+          <div class="st" style="margin-top:14px">📦 Product Select karein</div>
+          <div class="ck-group" id="prodChecks"></div>
         </div>
         <div style="text-align:center;padding:10px 6px 4px">
           <div style="font-size:17px;font-weight:800">Mehar Muneer Brothers</div>
@@ -830,7 +843,15 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 
 
 
-<script>document.addEventListener('DOMContentLoaded',function(){loadUsers(); if(currentUser()) enterApp();});
+<script>document.addEventListener('DOMContentLoaded',function(){
+  const li=document.getElementById('lgId'), lp=document.getElementById('lgPass');
+  if(li) li.value=''; if(lp) lp.value='';
+  loadUsers();
+  if(currentUser()){ enterApp(); scheduleMidnightLogout(); }
+});
+// Safety net: check every 30 seconds and when the screen comes back (phone or PC sleep)
+setInterval(function(){ currentUser(); }, 30000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) currentUser(); });
 
 
 // ═══════════════════ SIDE MENU & THEME ═══════════════════
@@ -854,6 +875,8 @@ function setTheme(t){
 let R709=null, R709OLD=null;
 const r709YSel=new Set(), r709MSel=new Set(), r709Psr=new Set();
 let r709OpenM=false, r709OpenY=false;
+const cmpYSel=new Set(), cmpMSel=new Set(), cmpPsr=new Set();
+let cmpOpenM=false, cmpOpenY=false, cmpOpenP=false;
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function r709ParseDate(v){
   if(v instanceof Date) return v.getTime();
@@ -966,30 +989,45 @@ function renderR709(){
   const per=r709Period();
   info.innerHTML=`Scans in period: ${N(per.raw.length)} &nbsp;|&nbsp; Duplicates removed: ${N(per.raw.length-per.uniq.length)} &nbsp;|&nbsp; Unique barcodes: ${N(per.uniq.length)}`;
 
-  // PSR wise total for the selected period (duplicates removed inside the period)
+  // Block 1: PSR wise total (its own Share / Print / Excel)
   const by=r709ByPsr(per.uniq);
   const psrs=Object.keys(by).sort((a,b)=>by[b]-by[a]);
   const cell='padding:6px 8px;text-align:center;font-size:12px';
-  let h='<div class="st" style="margin-top:6px">PSR Wise Total</div><div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Unique Barcodes</th></tr></thead><tbody>';
+  let h=`<div id="r709Total" class="pp-part">
+    <div class="st" style="margin-top:6px">PSR Wise Total</div>
+    <div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Unique Barcodes</th></tr></thead><tbody>`;
   if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Is period mein koi scan nahi</td></tr>';
   psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(by[n])}</td></tr>`; });
   h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="${cell};font-weight:900">${N(per.uniq.length)}</td></tr></tbody></table></div>`;
+  h+=r709PartBtns('r709Total','total','R709 PSR Wise Total','R709-PSR-Total');
+  h+='</div>';
 
-  // PSR select -> outlet code, outlet name, barcode
+  // PSR select (drives Block 2)
   h+='<div class="st" style="margin-top:14px">PSR select karein</div>';
   h+='<div class="ck-group">'+psrs.map(n=>r709Box(n,r709Psr.has(n),n)).join('')+'</div>';
+
+  // Block 2: outlet code, outlet name, barcode (its own Share / Print / Excel)
   if(!r709Psr.size){
     h+='<div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">PSR select karein, outlet code, naam aur barcode yahan aayenge</div>';
   } else {
     const sel=per.uniq.filter(x=>r709Psr.has(x.sc));
-    h+='<div class="tw" style="margin-top:8px"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
+    h+=`<div id="r709Detail" class="pp-part" style="margin-top:12px">
+      <div class="st" style="margin-top:6px">Outlet Code, Outlet Name, Barcode</div>
+      <div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>`;
     if(!sel.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Is selection mein data nahi</td></tr>';
     sel.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc||'Manual')}</td></tr>`; });
     h+=`<tr class="total-row"><td colspan="2" style="font-weight:800">Selected PSR total</td><td style="font-weight:900">${N(sel.length)}</td></tr></tbody></table></div>`;
+    h+=r709PartBtns('r709Detail','detail','R709 Outlet Detail','R709-Outlet-Detail');
+    h+='</div>';
   }
-  h+=`<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="printR709()"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709()"><span class="cap-ic">📥</span>Excel</button></div>`;
   body.innerHTML=h;
   renderR709Cmp();
+}
+function cmpInPeriod(x){
+  const d=new Date(x.t);
+  if(cmpYSel.size && !cmpYSel.has(String(d.getFullYear()))) return false;
+  if(cmpMSel.size && !cmpMSel.has(String(d.getMonth()+1))) return false;
+  return true;
 }
 function r709Compare(){
   const oldU=r709Uniq(R709OLD.rows), newU=r709Uniq(R709.rows);
@@ -998,9 +1036,23 @@ function r709Compare(){
   newU.forEach(x=>{ if(x.bc) newMap[x.bc]=x; });
   return {
     oldU:oldU, newU:newU,
-    remaining:oldU.filter(x=>x.bc && !newMap[x.bc]),   // in old file, not in updated file = still to scan
-    newly:newU.filter(x=>x.bc && !oldMap[x.bc])        // in updated file, not in old file = scanned now
+    remaining:oldU.filter(x=>x.bc && !newMap[x.bc] && cmpInPeriod(x) && (!cmpPsr.size||cmpPsr.has(x.sc))),   // in old, not in updated = still to scan
+    newly:newU.filter(x=>x.bc && !oldMap[x.bc] && cmpInPeriod(x) && (!cmpPsr.size||cmpPsr.has(x.sc)))         // in updated, not in old = scanned now
   };
+}
+function cmpFilterClick(el){
+  const kind=el.dataset.kind, val=el.dataset.val;
+  const set=kind==='year'?cmpYSel:(kind==='psr'?cmpPsr:cmpMSel);
+  if(val==='all') set.clear();
+  else if(set.has(val)) set.delete(val);
+  else set.add(val);
+  if(kind!=='psr') cmpPsr.clear();
+  renderR709Cmp();
+}
+function cmpPsrClick(el){
+  const v=el.dataset.val;
+  if(cmpPsr.has(v)) cmpPsr.delete(v); else cmpPsr.add(v);
+  renderR709Cmp();
 }
 function renderR709Cmp(){
   const el=document.getElementById('r709Cmp'); if(!el) return;
@@ -1008,25 +1060,82 @@ function renderR709Cmp(){
     el.innerHTML='<div class="st" style="margin-top:16px">Comparison</div><div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">Purani aur nayi dono files upload karein</div>';
     return;
   }
-  const c=r709Compare(), rem=c.remaining;
-  const byOld=r709ByPsr(rem);
-  const psrs=Object.keys(byOld).sort((a,b)=>byOld[b]-byOld[a]);
+  const allRows=R709OLD.rows.concat(R709.rows);
+  const years=[...new Set(allRows.map(x=>String(new Date(x.t).getFullYear())))].sort();
+  const monthsIn=[...new Set(allRows.map(x=>new Date(x.t).getMonth()+1))].sort((a,b)=>a-b);
+  const tick=(kind,val,on,label)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${val}" onclick="cmpFilterClick(this)" style="margin:4px 0;display:flex;width:100%"><div class="ck-box">${on?'✅':''}</div>${label}</label>`;
+  const c=r709Compare();
+  const psrOf=(arr)=>{ const by={}; arr.forEach(x=>{ by[x.sc]=(by[x.sc]||0)+1; }); return by; };
+  const remBy=psrOf(c.remaining), newBy=psrOf(c.newly);
+  const psrs=[...new Set(Object.keys(remBy).concat(Object.keys(newBy)))].sort((a,b)=>((remBy[b]||0)+(newBy[b]||0))-((remBy[a]||0)+(newBy[a]||0)));
   const cell='padding:6px 8px;text-align:center;font-size:12px';
   let h=`<div class="st" style="margin-top:16px">Comparison (Purani vs Nayi)</div>
-    <div class="ds-sub" style="margin:6px 0">Purani file mein: ${N(c.oldU.length)} &nbsp;|&nbsp; Nayi file mein: ${N(c.newU.length)} &nbsp;|&nbsp; Baaki scan hone wale: ${N(rem.length)} &nbsp;|&nbsp; Nayi scan hue: ${N(c.newly.length)}</div>`;
-  h+='<div class="st" style="margin-top:8px">Baaki scan hone wale — PSR wise</div><div class="tw"><table class="dt"><thead><tr><th>PSR (purani file)</th><th style="text-align:center">Baaki</th></tr></thead><tbody>';
-  if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Koi baaki barcode nahi</td></tr>';
-  psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(byOld[n])}</td></tr>`; });
-  h+=`<tr class="total-row"><td style="font-weight:800">Total baaki</td><td style="${cell};font-weight:900">${N(rem.length)}</td></tr></tbody></table></div>`;
-  h+='<div class="st" style="margin-top:12px">Baaki barcodes — outlet code, naam aur barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
-  rem.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
-  h+='</tbody></table></div>';
-  h+=`<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="printR709()"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709Cmp()"><span class="cap-ic">📥</span>Excel</button></div>`;
+    <div class="ds-sub" style="margin:6px 0">Purani file: ${N(c.oldU.length)} &nbsp;|&nbsp; Nayi file: ${N(c.newU.length)} &nbsp;|&nbsp; Baaki scan hone wale: ${N(c.remaining.length)} &nbsp;|&nbsp; Nayi scan hue: ${N(c.newly.length)}</div>
+    <div style="font-size:13px;font-weight:800;margin:10px 0 8px">Filter</div>
+    <details ${cmpOpenM?'open':''} ontoggle="cmpOpenM=this.open" style="border:1px solid #000;margin-bottom:8px;background:#fff">
+      <summary style="padding:9px 10px;font-weight:800;cursor:pointer;list-style:none">Month: <span style="font-weight:700">${cmpMSel.size?[...cmpMSel].map(v=>MONTH_NAMES[+v-1]).join(', '):'All'}</span> &#9662;</summary>
+      <div style="padding:6px 10px 10px;border-top:1px solid #000">${tick('month','all',!cmpMSel.size,'All')}${monthsIn.map(m=>tick('month',String(m),cmpMSel.has(String(m)),MONTH_NAMES[m-1])).join('')}</div>
+    </details>
+    <details ${cmpOpenY?'open':''} ontoggle="cmpOpenY=this.open" style="border:1px solid #000;background:#fff">
+      <summary style="padding:9px 10px;font-weight:800;cursor:pointer;list-style:none">Year: <span style="font-weight:700">${cmpYSel.size?[...cmpYSel].join(', '):'All'}</span> &#9662;</summary>
+      <div style="padding:6px 10px 10px;border-top:1px solid #000">${tick('year','all',!cmpYSel.size,'All')}${years.map(y=>tick('year',y,cmpYSel.has(y),y)).join('')}</div>
+    </details>
+    <details ${cmpOpenP?'open':''} ontoggle="cmpOpenP=this.open" style="border:1px solid #000;margin-top:8px;background:#fff">
+      <summary style="padding:9px 10px;font-weight:800;cursor:pointer;list-style:none">PSR: <span style="font-weight:700">${cmpPsr.size?[...cmpPsr].join(', '):'All'}</span> &#9662;</summary>
+      <div style="padding:6px 10px 10px;border-top:1px solid #000">${tick('psr','all',!cmpPsr.size,'All')}${psrs.map(n=>tick('psr',esc(n),cmpPsr.has(n),esc(n))).join('')}</div>
+    </details>`;
+  h+='<div class="st" style="margin-top:12px">PSR Wise</div><div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Baaki scan hone wale</th><th style="text-align:center">Nayi scan hue</th></tr></thead><tbody>';
+  if(!psrs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Is period mein koi farq nahi</td></tr>';
+  psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(remBy[n]||0)}</td><td style="${cell};font-weight:700">${N(newBy[n]||0)}</td></tr>`; });
+  h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="${cell};font-weight:900">${N(c.remaining.length)}</td><td style="${cell};font-weight:900">${N(c.newly.length)}</td></tr></tbody></table></div>`;
+  if(cmpPsr.size){
+    const rs=c.remaining.filter(x=>cmpPsr.has(x.sc)), ns=c.newly.filter(x=>cmpPsr.has(x.sc));
+    h+='<div class="st" style="margin-top:10px">Baaki barcodes — outlet code, naam, barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
+    if(!rs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Koi baaki barcode nahi</td></tr>';
+    rs.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
+    h+='</tbody></table></div>';
+    h+='<div class="st" style="margin-top:10px">Nayi scan hue — outlet code, naam, barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
+    if(!ns.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Koi nayi scan nahi</td></tr>';
+    ns.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
+    h+='</tbody></table></div>';
+  }
+  h+=`<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="captureEl('r709Cmp','R709 Comparison','R709-Comparison')"><span class="cap-ic">📤</span>Share</button><button class="cap-btn" onclick="printR709()"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709Cmp()"><span class="cap-ic">📥</span>Excel</button></div>`;
   el.innerHTML=h;
 }
-function printR709(){
+function r709PartBtns(id,kind,title,fname){
+  return `<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="captureEl('${id}','${title}','${fname}')"><span class="cap-ic">📤</span>Share</button><button class="cap-btn" onclick="printR709Part('${id}')"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709Part('${kind}')"><span class="cap-ic">📥</span>Excel</button></div>`;
+}
+function printR709Part(id){
   if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  const el=document.getElementById(id); if(!el) return;
+  document.querySelectorAll('.pp-on').forEach(x=>x.classList.remove('pp-on'));
+  el.classList.add('pp-on');
+  document.body.classList.add('pp-mode');
+  window.addEventListener('afterprint', function clean(){
+    el.classList.remove('pp-on'); document.body.classList.remove('pp-mode');
+    window.removeEventListener('afterprint', clean);
+  });
   window.print();
+}
+function exportR709Part(kind){
+  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  const per=r709Period();
+  const wb=XLSX.utils.book_new();
+  if(kind==='total'){
+    const by=r709ByPsr(per.uniq);
+    const aoa=[['R709 — PSR Wise Total'],['Period scans',per.raw.length,'Duplicates removed',per.raw.length-per.uniq.length,'Unique barcodes',per.uniq.length],[],['PSR','Unique Barcodes']];
+    Object.keys(by).sort((a,b)=>by[b]-by[a]).forEach(n=>aoa.push([n,by[n]]));
+    aoa.push(['Total',per.uniq.length]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'PSR Wise Total');
+    XLSX.writeFile(wb,'R709_PSR_Total.xlsx');
+  } else {
+    const sel=r709Psr.size?per.uniq.filter(x=>r709Psr.has(x.sc)):per.uniq;
+    const aoa=[['R709 — Outlet Code, Outlet Name, Barcode'],['PSR',r709Psr.size?[...r709Psr].join(', '):'All'],[],
+               ['Outlet Code','Outlet Name','Barcode','Created On','PSR','Is Manual']];
+    sel.forEach(x=>aoa.push([x.oid,x.on,x.bc,r709Fmt(x.t),x.sc,x.man]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Outlet Detail');
+    XLSX.writeFile(wb,'R709_Outlet_Detail.xlsx');
+  }
 }
 function exportR709(){
   if(!R709){ showToast('Pehle R709 file upload karein'); return; }
@@ -1120,7 +1229,31 @@ function loadUsers(){
   return u;
 }
 function saveUsers(u){try{localStorage.setItem('dar_users',JSON.stringify(u));}catch(e){}}
-function currentUser(){try{return JSON.parse(sessionStorage.getItem('dar_session')||'null');}catch(e){return null;}}
+function nextMidnight(){ const d=new Date(); d.setHours(24,0,0,0); return d.getTime(); }
+function currentUser(){
+  let u=null;
+  try{ u=JSON.parse(localStorage.getItem('dar_session')||'null'); }catch(e){ u=null; }
+  if(u && u.exp && Date.now()>=u.exp){ logoutNow(true); return null; }
+  return u;
+}
+let logoutTimer=null;
+function scheduleMidnightLogout(){
+  if(logoutTimer) clearTimeout(logoutTimer);
+  const me=currentUser(); if(!me||!me.exp) return;
+  logoutTimer=setTimeout(function(){ logoutNow(true); }, Math.max(0, me.exp-Date.now()));
+}
+function logoutNow(auto){
+  if(logoutTimer){ clearTimeout(logoutTimer); logoutTimer=null; }
+  try{ localStorage.removeItem('dar_session'); }catch(e){}
+  if(auto) showToast('Raat 12 baje auto logout ho gaya. Dobara login karein');
+  const ls=document.getElementById('loginScreen');
+  if(ls){ ls.classList.remove('hide'); ls.style.display=''; }
+  const top=document.getElementById('hdrAcct'); if(top) top.innerHTML='';
+  const li=document.getElementById('lgId'), lp=document.getElementById('lgPass');
+  if(li) li.value=''; if(lp) lp.value='';
+  const bar=document.getElementById('acctBar'); if(bar) bar.innerHTML='';
+  closeAdmin(); closeSide();
+}
 function doLogin(){
   const id=document.getElementById('lgId').value.trim();
   const pw=document.getElementById('lgPass').value;
@@ -1141,7 +1274,7 @@ function doLogin(){
     saveUsers(users); return;
   }
   u.fails=0; u.lockUntil=0; saveUsers(users);
-  sessionStorage.setItem('dar_session',JSON.stringify({id:id,role:u.role,name:u.name||''}));
+  try{ localStorage.setItem('dar_session',JSON.stringify({id:id,role:u.role,name:u.name||'',exp:nextMidnight()})); }catch(e){}
   err.textContent='';
   document.getElementById('lgPass').value='';
   enterApp();
@@ -1151,6 +1284,7 @@ function enterApp(){
   const ls=document.getElementById('loginScreen');
   ls.classList.add('hide'); ls.style.display='none';
   buildMenu(me);
+  scheduleMidnightLogout();
 }
 function buildMenu(me){
   const box=document.getElementById('acctBar'); if(!box||!me) return;
@@ -1159,7 +1293,8 @@ function buildMenu(me){
   if(top) top.innerHTML=(me.role==='admin'?'<button class="cap-btn" onclick="openAdmin()">Admin</button>':'')+'<button class="cap-btn" onclick="doLogout()">Logout</button>';
 }
 function doLogout(){
-  sessionStorage.removeItem('dar_session');
+  logoutNow(false);
+  return;
   const ls2=document.getElementById('loginScreen');
   ls2.classList.remove('hide'); ls2.style.display='';
   document.getElementById('lgId').value='';
@@ -1512,16 +1647,9 @@ function box(num,label,sub,cls,color){
 
 // ═══════════════════ HOME ═══════════════════
 function renderHome(){
-  document.getElementById('homeStats').innerHTML='';
-  const hasAny=UP.booking||UP.sale;
-  const b=bkgTotals();
-  const nm=['Aqeel Ahmed','Muhammad Hassan'],cl=['aqeel','hassan'];
-  document.getElementById('homeSDM').innerHTML=nm.map((n,i)=>{
-    const x=(hasAny&&b.sdm[n])||{orders:0,cases:0,routes:[]};
-    const routes=UP.booking?x.routes:[];
-    const col=i?'var(--green)':'var(--blue)';
-    return `<div class="sdm-card ${cl[i]}"><div class="sdm-name" style="color:${col}">${n}</div><div class="sdm-num" style="color:${col}">${N(x.orders)}</div><div class="sdm-stat">Orders · ${N(x.cases)} Cases</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${routes.map(id=>`<span class="bdg ${i?'b-grn':'b-blue'}" style="font-size:9px">${cleanLabel(labelOf(id))}</span>`).join('')}</div></div>`;
-  }).join('');
+  // Home shows only the menu/account bar; the Aqeel / Hassan distribution cards are removed
+  const hs=document.getElementById('homeStats'); if(hs) hs.innerHTML='';
+  const sdm=document.getElementById('homeSDM'); if(sdm) sdm.innerHTML='';
 }
 
 
@@ -1742,7 +1870,7 @@ function renderRoutePivot(){
 // ═══════════════════ PACK WISE PAGE ═══════════════════
 // Selection rules: nothing checked = show everything. Brand alone works; pack is optional.
 // Brand checked + pack checked = that brand's sale, only for those packs.
-const packSel=new Set(), brandSel=new Set();
+const packSel=new Set(), brandSel=new Set(), prodSel=new Set();
 let lastPacks=[], lastBrands=[];
 function pwData(){
   const ids=idsBySDM(orderedIds(routePacks),packSDMFilter);
@@ -1760,14 +1888,17 @@ function renderPack(){
   document.getElementById('packChecks').innerHTML=packs.map(pk=>box('pack',pk,packSel.has(pk))).join('')||'<div class="up-txt">Koi pack data nahi — R331 file upload karein</div>';
   document.getElementById('brandChecks').innerHTML=brands.map(b=>box('brand',b,brandSel.has(b))).join('')||'<div class="up-txt">Brand data nahi — R331 file upload karein</div>';
   lastPacks=packs; lastBrands=brands;
+  const prodBox=p=>{ const on=prodSel.has(p.id); return `<label class="ck-label${on?' checked':''}" data-kind="product" data-val="${esc(p.id)}" onclick="pwToggle(this)" style="font-size:11px;line-height:1.2;text-align:left;padding:6px 8px"><div class="ck-box">${on?'✓':''}</div><span>${esc(packLabel(p.pack))}<br>${esc(p.brand)}</span></label>`; };
+  document.getElementById('prodChecks').innerHTML=prods.map(prodBox).join('')||'<div class="up-txt">Product data nahi — R331 file upload karein</div>';
+  const prodOrder=prods.filter(p=>prodSel.has(p.id));
 
   // Every selected item is shown on its own: brand = that brand's total, pack = that pack's total (all brands)
   const bOrder=brands.filter(b=>brandSel.has(b));
   const pOrder=packs.filter(pk=>packSel.has(pk));
-  const hasSel=bOrder.length>0||pOrder.length>0;
+  const hasSel=bOrder.length>0||pOrder.length>0||prodOrder.length>0;
   const bTot=b=>prods.filter(p=>p.brand===b).reduce((a,p)=>a+prodTot(p),0);
   const pTot=pk=>prods.filter(p=>p.pack===pk).reduce((a,p)=>a+prodTot(p),0);
-  const inSel=p=>brandSel.has(p.brand)||packSel.has(p.pack);
+  const inSel=p=>brandSel.has(p.brand)||packSel.has(p.pack)||prodSel.has(p.id);
   const unionTot=prods.filter(inSel).reduce((a,p)=>a+prodTot(p),0);
   const allTotal=prods.reduce((a,p)=>a+prodTot(p),0);
   const rowH=(name,v,bold)=>`<tr><td style="font-weight:${bold?800:700}">${esc(name)}</td><td style="text-align:center;font-weight:${bold?800:700};color:#000">${N(v)}</td></tr>`;
@@ -1779,6 +1910,7 @@ function renderPack(){
   } else {
     bOrder.forEach(b=>{sh+=rowH(b,bTot(b),true);});
     pOrder.forEach(pk=>{sh+=rowH(packLabel(pk),pTot(pk),false);});
+    prodOrder.forEach(p=>{sh+=`<tr><td style="font-weight:700;font-size:11px;line-height:1.2">${esc(packLabel(p.pack))}<br>${esc(p.brand)}</td><td style="text-align:center;font-weight:700;font-size:11px;color:#000">${N(prodTot(p))}</td></tr>`;});
     sh+=`<tr class="total-row"><td style="font-weight:800">Total Sale</td><td style="text-align:center;font-weight:900;color:#000">${N(unionTot)}</td></tr>`;
   }
   document.getElementById('selSaleTbl').innerHTML=sh+'</tbody>';
@@ -1805,11 +1937,11 @@ function renderPack(){
   // 4. Route table: selected brands first, then selected packs; one column each
   const el=document.getElementById('packRouteTbl');
   if(!ids.length){el.innerHTML='<tbody><tr><td style="text-align:center;color:var(--mid)">Koi data nahi</td></tr></tbody>';return;}
-  const cols=[...bOrder.map(b=>({kind:'brand',key:b,label:b})),...pOrder.map(pk=>({kind:'pack',key:pk,label:packLabel(pk)}))];
-  const cellVal=(c,rid)=>prods.filter(p=>c.kind==='brand'?p.brand===c.key:p.pack===c.key).reduce((a,p)=>a+(p.vals[rid]||0),0);
+  const cols=[...bOrder.map(b=>({kind:'brand',key:b,label:b})),...pOrder.map(pk=>({kind:'pack',key:pk,label:packLabel(pk)})),...prodOrder.map(p=>({kind:'product',key:p.id,label:esc(packLabel(p.pack))+'<br>'+esc(p.brand)}))];
+  const cellVal=(c,rid)=>prods.filter(p=>c.kind==='brand'?p.brand===c.key:(c.kind==='pack'?p.pack===c.key:p.id===c.key)).reduce((a,p)=>a+(p.vals[rid]||0),0);
   const rowTot=rid=>prods.reduce((a,p)=>a+(p.vals[rid]||0),0);
   const colTot=cols.map(()=>0); let grand=0;
-  let rh='<thead><tr><th>Route / PJP</th><th>PSR</th>'+cols.map(c=>`<th style="text-align:center">${esc(c.label)}</th>`).join('')+'<th style="text-align:center">Total Booking</th></tr></thead><tbody>';
+  let rh='<thead><tr><th>Route / PJP</th><th>PSR</th>'+cols.map(c=>`<th style="text-align:center;font-size:11px;line-height:1.2">${c.kind==='product'?c.label:esc(c.label)}</th>`).join('')+'<th style="text-align:center">Total Booking</th></tr></thead><tbody>';
   ids.forEach(rid=>{
     const rp=routePacks[rid]; const rt=rowTot(rid); grand+=rt;
     rh+=`<tr><td style="font-weight:700;font-size:11px">${cleanLabel(rp.label)}</td><td style="font-size:10px;color:#000;font-weight:600">${psrOf(rid)}</td>`;
@@ -1827,7 +1959,7 @@ function packLabel(pk){
   return pk;
 }
 function pwToggle(el){
-  const set=el.dataset.kind==='brand'?brandSel:packSel;
+  const set=el.dataset.kind==='brand'?brandSel:(el.dataset.kind==='product'?prodSel:packSel);
   const v=el.dataset.val;
   if(set.has(v)) set.delete(v); else set.add(v);
   renderPack();
@@ -2162,7 +2294,30 @@ function updateHeaderDate(){
   const d=new Date(best), p=n=>String(n).padStart(2,'0');
   el.textContent='Updated: '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — Dist: 101041 Wazirabad';
 }
-function renderAll(){updateHeaderDate();renderPjp();renderR709();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
+// Remove button next to every uploaded file (shows only when that report has a file)
+const FN_GROUPS={'kpi-fn':'kpi','booking-fn':'booking','sale-fn':'sale','cmpB-fn':'booking','cmpS-fn':'sale','route-fn':'booking','pack-fn':'booking','pjp-fn':'pjp','r709-fn':'r709','r709old-fn':'r709old'};
+function refreshRemoveButtons(){
+  Object.keys(FN_GROUPS).forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const g=FN_GROUPS[id];
+    el.querySelectorAll('.rm-btn').forEach(b=>b.remove());
+    if(UP[g]){
+      const b=document.createElement('button');
+      b.className='rm-btn'; b.type='button'; b.textContent='Remove';
+      b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); removeUpload(g); };
+      el.appendChild(b);
+    }
+  });
+}
+function removeUpload(g){
+  if(!confirm('Ye uploaded file remove karein?')) return;
+  try{ localStorage.removeItem('dar_'+g); }catch(e){}
+  UP[g]=false;
+  Object.keys(FN_GROUPS).forEach(id=>{ if(FN_GROUPS[id]===g){ const el=document.getElementById(id); if(el) el.textContent=''; } });
+  showToast('File remove ho gayi');
+  location.reload();
+}
+function renderAll(){updateHeaderDate();refreshRemoveButtons();renderPjp();renderR709();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
 
 function processFile(f,type){
   const g=GROUP[type];
