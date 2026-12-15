@@ -395,16 +395,16 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 <!-- CHANGE PASSWORD (logged-in user changes own password) -->
 <div id="chgModal" onclick="if(event.target===this)closeChgPw()" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px">
   <div class="ad-box">
-    <h3>Password Change Karein</h3>
+    <h3>Change Password</h3>
     <label class="lg-lbl">Purana Password</label>
     <div class="pw-row"><input class="lg-in" id="cpOld" type="password" placeholder="Purana password"><button type="button" class="pw-tog" onclick="togPw('cpOld',this)">Show</button></div>
     <label class="lg-lbl">Naya Password</label>
     <div class="pw-row"><input class="lg-in" id="cpNew" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('cpNew',this)">Show</button></div>
-    <label class="lg-lbl">Naya Password Dobara</label>
-    <div class="pw-row"><input class="lg-in" id="cpNew2" type="password" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('cpNew2',this)">Show</button></div>
-    <button class="lg-btn" onclick="doChgPw()">Password Change Karein</button>
+    <label class="lg-lbl">New Password Again</label>
+    <div class="pw-row"><input class="lg-in" id="cpNew2" type="password" placeholder="New password again"><button type="button" class="pw-tog" onclick="togPw('cpNew2',this)">Show</button></div>
+    <button class="lg-btn" onclick="doChgPw()">Change Password</button>
     <div class="ad-msg" id="cpMsg"></div>
-    <button class="lg-btn" style="background:#64748b" onclick="closeChgPw()">Band Karein</button>
+    <button class="lg-btn" style="background:#64748b" onclick="closeChgPw()">Close</button>
   </div>
 </div>
 
@@ -439,7 +439,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'r709old')">
         <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'r709old')">
         <div class="up-ic">🕘</div>
-        <div class="up-txt"><strong>R709 Purani File</strong><br>Pehle wali file (comparison ke liye)</div>
+        <div class="up-txt"><strong>R709 Purani File</strong><br>Previous file (for comparison)</div>
         <div class="fn" id="r709old-fn"></div>
       </label>
       <label class="upz" style="margin-top:10px" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'r709')">
@@ -465,11 +465,11 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <div class="pw-row"><input class="lg-in" id="fgKey" type="password" placeholder="Recovery key"><button type="button" class="pw-tog" onclick="togPw('fgKey',this)">Show</button></div>
     <label class="lg-lbl">Naya Password</label>
     <div class="pw-row"><input class="lg-in" id="fgNew" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('fgNew',this)">Show</button></div>
-    <label class="lg-lbl">Naya Password Dobara</label>
-    <div class="pw-row"><input class="lg-in" id="fgNew2" type="password" placeholder="Naya password dobara"><button type="button" class="pw-tog" onclick="togPw('fgNew2',this)">Show</button></div>
-    <button class="lg-btn" onclick="doForgot()">Password Reset Karein</button>
+    <label class="lg-lbl">New Password Again</label>
+    <div class="pw-row"><input class="lg-in" id="fgNew2" type="password" placeholder="New password again"><button type="button" class="pw-tog" onclick="togPw('fgNew2',this)">Show</button></div>
+    <button class="lg-btn" onclick="doForgot()">Reset Password</button>
     <div class="ad-msg" id="fgMsg"></div>
-    <button class="lg-btn" style="background:#64748b" onclick="closeForgot()">Band Karein</button>
+    <button class="lg-btn" style="background:#64748b" onclick="closeForgot()">Close</button>
   </div>
 </div>
 
@@ -477,34 +477,42 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 <div id="adminModal" onclick="if(event.target===this)closeAdmin()">
   <div class="ad-box">
     <h3>🛠️ Admin Panel</h3>
+    <div id="adGate">
+      <label class="lg-lbl">Admin password</label>
+      <div class="pw-row"><input class="lg-in" id="adGatePass" type="password"><button type="button" class="pw-tog" onclick="togPw('adGatePass',this)">Show</button></div>
+      <button class="lg-btn" onclick="adVerify()">Verify</button>
+      <div class="ad-msg bad" id="adGateMsg"></div>
+    </div>
+    <div id="adBody" style="display:none">
     <div class="ad-btns">
       <button class="cap-btn" onclick="adShow('create')">➕ Create ID</button>
       <button class="cap-btn" onclick="adShow('reset')">🔑 Reset Password</button>
     </div>
     <div id="adCreate" style="display:none">
-      <label class="lg-lbl">ID (khaali chhodein to auto ban jayegi)</label>
+      <label class="lg-lbl">ID (leave blank to auto-generate)</label>
       <input class="lg-in" id="crId" type="text" inputmode="numeric" placeholder="ID">
-      <label class="lg-lbl">Naam (jis ka ID hai)</label>
-      <input class="lg-in" id="crName" type="text" placeholder="Naam likhein">
-      <label class="lg-lbl">Password (koi bhi)</label>
+      <label class="lg-lbl">Name (for this ID)</label>
+      <input class="lg-in" id="crName" type="text" placeholder="Enter name">
+      <label class="lg-lbl">Password (any)</label>
       <div class="pw-row"><input class="lg-in" id="crPass" type="password" placeholder="Password"><button type="button" class="pw-tog" onclick="togPw('crPass',this)">Show</button></div>
-      <button class="lg-btn" onclick="adCreate()">ID Create Karein</button>
+      <button class="lg-btn" onclick="adCreate()">Create ID</button>
     </div>
     <div id="adReset" style="display:none">
-      <label class="lg-lbl">ID jiska password reset karna hai</label>
+      <label class="lg-lbl">ID whose password to reset</label>
       <input class="lg-in" id="rsId" type="text" inputmode="numeric" placeholder="ID">
       <label class="lg-lbl">Naya Password</label>
       <div class="pw-row"><input class="lg-in" id="rsPass" type="password" placeholder="Naya password"><button type="button" class="pw-tog" onclick="togPw('rsPass',this)">Show</button></div>
-      <button class="lg-btn" onclick="adReset()">Password Reset Karein</button>
+      <button class="lg-btn" onclick="adReset()">Reset Password</button>
     </div>
     <div class="ad-msg" id="adMsg"></div>
     <div class="st" style="margin:12px 0 6px;font-size:12px">Admin Recovery Key</div>
-    <label class="lg-lbl">Naya Recovery Key (Forgot Password ke liye)</label>
+    <label class="lg-lbl">New Recovery Key (for Forgot Password)</label>
     <input class="lg-in" id="rkNew" type="text" placeholder="Naya recovery key">
-    <button class="lg-btn" onclick="adSetRecovery()">Recovery Key Save Karein</button>
+    <button class="lg-btn" onclick="adSetRecovery()">Save Recovery Key</button>
     <div class="st" style="margin:12px 0 6px;font-size:12px">Saari IDs</div>
     <div class="u-list" id="uList"></div>
-    <button class="lg-btn" style="background:#64748b" onclick="closeAdmin()">Band Karein</button>
+    </div>
+    <button class="lg-btn" style="background:#64748b" onclick="closeAdmin()">Close</button>
   </div>
 </div>
 
@@ -516,8 +524,8 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 <!-- SHARE SHEET -->
 <div class="share-overlay" id="shareOverlay" onclick="closeShare(event)">
   <div class="share-sheet" onclick="event.stopPropagation()">
-    <div class="share-title">Report Share karein</div>
-    <div class="share-sub">Koi bhi option choose karein</div>
+    <div class="share-title">Share Report</div>
+    <div class="share-sub">Choose any option</div>
     <div class="share-grid">
       <div class="sopt" onclick="shareAction('screenshot')">
         <div class="sopt-ic" style="background:#dbeafe">📸</div>
@@ -579,17 +587,17 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'kpi')">
         <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'kpi')">
         <div class="up-ic">🎯</div>
-        <div class="up-txt"><strong>KPI File Upload</strong><br>SDM / PSR KPI data (CSV ya Excel)</div>
+        <div class="up-txt"><strong>KPI File Upload</strong><br>SDM / PSR KPI data (CSV or Excel)</div>
         <div class="fn" id="kpi-fn"></div>
       </label>
 
       <div class="comp-toggle" id="compToggle" onclick="toggleComp()">
         <div class="csw"></div>
-        <div class="ct-txt"><div class="ct-title">🏁 Competition Route Filter</div><div class="ct-sub">ON karein — sirf Competition Route KPI dekhein</div></div>
+        <div class="ct-txt"><div class="ct-title">🏁 Competition Route Filter</div><div class="ct-sub">ON — show only Competition Route KPI</div></div>
       </div>
 
       <div class="kpi-thr-wrap">
-        <div class="kpi-thr-title">🔴 KPI Threshold — is se kam ho to red</div>
+        <div class="kpi-thr-title">🔴 KPI Threshold — red if below this</div>
         <div class="kpi-thr-grid" id="kpiThrGrid">
           <div class="kpi-thr-item"><span>Call Completion</span> &lt; <input type="number" id="thr-callComp" value="95" min="0" max="100" oninput="renderKPI()">%</div>
           <div class="kpi-thr-item"><span>Strike Rate</span> &lt; <input type="number" id="thr-strike" value="70" min="0" max="100" oninput="renderKPI()">%</div>
@@ -602,7 +610,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
           <div class="kpi-thr-item"><span>Inv. Delivered</span> &lt; <input type="number" id="thr-invDel" value="20" min="0" oninput="renderKPI()"></div>
         </div>
       </div>
-      <div class="st">📌 Columns Select karein</div>
+      <div class="st">📌 Select Columns</div>
       <div class="ck-group" id="kpiCols">
         <label class="ck-label checked" data-col="callComp"><div class="ck-box">✓</div>Call Completion %</label>
         <label class="ck-label checked" data-col="strike"><div class="ck-box">✓</div>Strike Rate %</label>
@@ -617,7 +625,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       </div>
 
       <div class="fp" id="kpiFilterPills">
-        <button class="fpb active" onclick="kpiFilter(this,'all')">Sab</button>
+        <button class="fpb active" onclick="kpiFilter(this,'all')">All</button>
         <button class="fpb" onclick="kpiFilter(this,'sdm')">SDM Wise</button>
         <button class="fpb" onclick="kpiFilter(this,'psr')">PSR / Route Wise</button>
         <button class="fpb" onclick="kpiFilter(this,'aqeel')">🔵 Aqeel</button>
@@ -642,7 +650,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--gl)">📋</div><div><h2>Booking Report</h2><div class="ch-sub">R331 — Order Data</div></div></div></div>
     <div class="cb">
       <div class="fp">
-        <button class="fpb active" onclick="bkgSDM(this,'all')">📊 Sab</button>
+        <button class="fpb active" onclick="bkgSDM(this,'all')">📊 All</button>
         <button class="fpb" onclick="bkgSDM(this,'aqeel')">Aqeel Ahmed</button>
         <button class="fpb" onclick="bkgSDM(this,'hassan')">Muhammad Hassan</button>
       </div>
@@ -665,14 +673,14 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--al)">🚚</div><div><h2>Sale / Delivery</h2><div class="ch-sub" id="saleSub">R333 — 01/11/2026-19/11/2026</div></div></div></div>
     <div class="cb">
       <div class="fp">
-        <button class="fpb active" onclick="saleSDM(this,'all')">📊 Sab</button>
+        <button class="fpb active" onclick="saleSDM(this,'all')">📊 All</button>
         <button class="fpb" onclick="saleSDM(this,'aqeel')">Aqeel Ahmed</button>
         <button class="fpb" onclick="saleSDM(this,'hassan')">Muhammad Hassan</button>
       </div>
       <div class="thr-bar">
         <span class="thr-label">🔴 Red Threshold:</span>
         <input class="thr-input" type="number" id="saleThr" value="200" min="0" oninput="renderSale()">
-        <span class="thr-hint">Cases is se kam ho to row red ho jayegi</span>
+        <span class="thr-hint">Row turns red if cases are below this</span>
       </div>
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'sale')">
         <input type="file" accept=".csv,.xlsx,.xls" onchange="handleFile(this,'sale')">
@@ -693,7 +701,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
     <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--pl)">⚖️</div><div><h2>Comparison</h2><div class="ch-sub">Booking vs Delivery vs Return</div></div></div></div>
     <div class="cb">
       <div class="fp">
-        <button class="fpb active" onclick="cmpSDM(this,'all')">📊 Sab</button>
+        <button class="fpb active" onclick="cmpSDM(this,'all')">📊 All</button>
         <button class="fpb" onclick="cmpSDM(this,'aqeel')">Aqeel Ahmed</button>
         <button class="fpb" onclick="cmpSDM(this,'hassan')">Muhammad Hassan</button>
       </div>
@@ -730,7 +738,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 <!-- ══════════════════ ROUTE WISE ══════════════════ -->
 <div class="page" id="page-route">
   <div class="card">
-    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--tl)">🗺️</div><div><h2>Route Wise — Pack Booking</h2><div class="ch-sub">Route select karein → Pack-wise table</div></div></div></div>
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--tl)">🗺️</div><div><h2>Route Wise — Pack Booking</h2><div class="ch-sub">Select a route → Pack-wise table</div></div></div></div>
     <div class="cb">
       <!-- Upload -->
       <label class="upz" ondragover="onDrag(event,this)" ondragleave="offDrag(this)" ondrop="onDrop(event,'route')">
@@ -741,13 +749,13 @@ body.dark .side-theme{border-top-color:#e5e7eb}
       </label>
       <!-- SDM Filter -->
       <div class="fp" id="routeSDMFilter">
-        <button class="fpb active" onclick="routeSDMFilt(this,'all')">📊 Sab</button>
+        <button class="fpb active" onclick="routeSDMFilt(this,'all')">📊 All</button>
         <button class="fpb" onclick="routeSDMFilt(this,'aqeel')">Aqeel Ahmed</button>
         <button class="fpb" onclick="routeSDMFilt(this,'hassan')">Muhammad Hassan</button>
       </div>
       <!-- Route filter pills -->
       <div class="fp" id="routeFilters">
-        <button class="fpb active" onclick="routeFilter(this,'all')">📊 Sab Routes</button>
+        <button class="fpb active" onclick="routeFilter(this,'all')">📊 All Routes</button>
         <button class="fpb" onclick="routeFilter(this,'GT')">G.T Road</button>
         <button class="fpb" onclick="routeFilter(this,'CR')">Circular Rd</button>
         <button class="fpb" onclick="routeFilter(this,'MB')">Main Bazar</button>
@@ -770,13 +778,13 @@ body.dark .side-theme{border-top-color:#e5e7eb}
 <!-- ══════════════════ PACK WISE ══════════════════ -->
 <div class="page" id="page-pack">
   <div class="card">
-    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--pl)">📦</div><div><h2>Pack Wise Booking</h2><div class="ch-sub">Packs select karein — booking &amp; total</div></div></div></div>
+    <div class="ch"><div class="ch-left"><div class="ci" style="background:var(--pl)">📦</div><div><h2>Pack Wise Booking</h2><div class="ch-sub">Select packs — booking &amp; total</div></div></div></div>
     <div class="cb">
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="cap-btn" onclick="captureEl('pack-capture','Pack, Brand &amp; Route Booking','Pack-Brand-Route-Booking')"><span class="cap-ic">📤</span>Share</button></div>
       <div id="pack-capture" style="background:#fff">
         <div class="no-cap">
           <div class="fp">
-            <button class="fpb active" onclick="packSDM(this,'all')">📊 Sab</button>
+            <button class="fpb active" onclick="packSDM(this,'all')">📊 All</button>
             <button class="fpb" onclick="packSDM(this,'aqeel')">Aqeel Ahmed</button>
             <button class="fpb" onclick="packSDM(this,'hassan')">Muhammad Hassan</button>
           </div>
@@ -786,19 +794,19 @@ body.dark .side-theme{border-top-color:#e5e7eb}
             <div class="up-txt"><strong>R331 File Upload</strong><br>Booking / Order data</div>
             <div class="fn" id="pack-fn"></div>
           </label>
-          <div class="st">📌 Pack Select karein</div>
+          <div class="st">📌 Select Pack</div>
           <div style="display:flex;gap:8px;margin-bottom:10px">
-            <button class="cap-btn" onclick="packAll(true)">✅ Sab Select</button>
-            <button class="cap-btn" onclick="packAll(false)">✖ Sab Clear</button>
+            <button class="cap-btn" onclick="packAll(true)">✅ Select All</button>
+            <button class="cap-btn" onclick="packAll(false)">✖ Clear All</button>
           </div>
           <div class="ck-group" id="packChecks"></div>
-          <div class="st" style="margin-top:14px">🏷️ Brand Select karein</div>
+          <div class="st" style="margin-top:14px">🏷️ Select Brand</div>
           <div style="display:flex;gap:8px;margin-bottom:10px">
-            <button class="cap-btn" onclick="brandAll(true)">✅ Sab Select</button>
-            <button class="cap-btn" onclick="brandAll(false)">✖ Sab Clear</button>
+            <button class="cap-btn" onclick="brandAll(true)">✅ Select All</button>
+            <button class="cap-btn" onclick="brandAll(false)">✖ Clear All</button>
           </div>
           <div class="ck-group" id="brandChecks"></div>
-          <div class="st" style="margin-top:14px">📦 Product Select karein</div>
+          <div class="st" style="margin-top:14px">📦 Select Product</div>
           <div class="ck-group" id="prodChecks"></div>
         </div>
         <div style="text-align:center;padding:10px 6px 4px">
@@ -847,7 +855,7 @@ body.dark .side-theme{border-top-color:#e5e7eb}
   const li=document.getElementById('lgId'), lp=document.getElementById('lgPass');
   if(li) li.value=''; if(lp) lp.value='';
   loadUsers();
-  if(currentUser()){ enterApp(); scheduleMidnightLogout(); }
+  if(currentUser()){ enterApp(); scheduleMidnightLogout(); syncDownAndRender(); }
 });
 // Safety net: check every 30 seconds and when the screen comes back (phone or PC sleep)
 setInterval(function(){ currentUser(); }, 30000);
@@ -959,7 +967,7 @@ function renderR709(){
   const info=document.getElementById('r709Info'), body=document.getElementById('r709Body');
   const years=R709?[...new Set(R709.rows.map(x=>String(new Date(x.t).getFullYear())))].sort():[];
   const monthsInFile=R709?[...new Set(R709.rows.map(x=>new Date(x.t).getMonth()+1))].sort((a,b)=>a-b):[1,2,3,4,5,6,7,8,9,10,11,12];
-  if(!R709){ info.textContent=''; body.innerHTML='<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Nayi R709 file upload karein</div>'; }
+  if(!R709){ info.textContent=''; body.innerHTML='<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Upload the new R709 file</div>'; }
   const optAll=(cur)=>`<option value="all"${cur.size?'':' selected'}>All</option>`;
   const tick=(kind,val,on,label)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${val}" onclick="r709FilterClick(this)"><div class="ck-box">${on?'✅':''}</div>${label}</label>`;
   const monthsAll=!r709MSel.size, yearsAll=!r709YSel.size;
@@ -996,25 +1004,25 @@ function renderR709(){
   let h=`<div id="r709Total" class="pp-part">
     <div class="st" style="margin-top:6px">PSR Wise Total</div>
     <div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Unique Barcodes</th></tr></thead><tbody>`;
-  if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Is period mein koi scan nahi</td></tr>';
+  if(!psrs.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">No scans in this period</td></tr>';
   psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(by[n])}</td></tr>`; });
   h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="${cell};font-weight:900">${N(per.uniq.length)}</td></tr></tbody></table></div>`;
   h+=r709PartBtns('r709Total','total','R709 PSR Wise Total','R709-PSR-Total');
   h+='</div>';
 
   // PSR select (drives Block 2)
-  h+='<div class="st" style="margin-top:14px">PSR select karein</div>';
+  h+='<div class="st" style="margin-top:14px">Select PSR</div>';
   h+='<div class="ck-group">'+psrs.map(n=>r709Box(n,r709Psr.has(n),n)).join('')+'</div>';
 
   // Block 2: outlet code, outlet name, barcode (its own Share / Print / Excel)
   if(!r709Psr.size){
-    h+='<div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">PSR select karein, outlet code, naam aur barcode yahan aayenge</div>';
+    h+='<div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">Select a PSR — outlet code, name and barcode will appear here</div>';
   } else {
     const sel=per.uniq.filter(x=>r709Psr.has(x.sc));
     h+=`<div id="r709Detail" class="pp-part" style="margin-top:12px">
       <div class="st" style="margin-top:6px">Outlet Code, Outlet Name, Barcode</div>
       <div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>`;
-    if(!sel.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Is selection mein data nahi</td></tr>';
+    if(!sel.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">No data in this selection</td></tr>';
     sel.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc||'Manual')}</td></tr>`; });
     h+=`<tr class="total-row"><td colspan="2" style="font-weight:800">Selected PSR total</td><td style="font-weight:900">${N(sel.length)}</td></tr></tbody></table></div>`;
     h+=r709PartBtns('r709Detail','detail','R709 Outlet Detail','R709-Outlet-Detail');
@@ -1057,7 +1065,7 @@ function cmpPsrClick(el){
 function renderR709Cmp(){
   const el=document.getElementById('r709Cmp'); if(!el) return;
   if(!R709||!R709OLD){
-    el.innerHTML='<div class="st" style="margin-top:16px">Comparison</div><div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">Purani aur nayi dono files upload karein</div>';
+    el.innerHTML='<div class="st" style="margin-top:16px">Comparison</div><div class="up-txt" style="padding:12px;text-align:center;color:var(--mid)">Upload both the old and new files</div>';
     return;
   }
   const allRows=R709OLD.rows.concat(R709.rows);
@@ -1085,17 +1093,17 @@ function renderR709Cmp(){
       <div style="padding:6px 10px 10px;border-top:1px solid #000">${tick('psr','all',!cmpPsr.size,'All')}${psrs.map(n=>tick('psr',esc(n),cmpPsr.has(n),esc(n))).join('')}</div>
     </details>`;
   h+='<div class="st" style="margin-top:12px">PSR Wise</div><div class="tw"><table class="dt"><thead><tr><th>PSR</th><th style="text-align:center">Baaki scan hone wale</th><th style="text-align:center">Nayi scan hue</th></tr></thead><tbody>';
-  if(!psrs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Is period mein koi farq nahi</td></tr>';
+  if(!psrs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">No difference in this period</td></tr>';
   psrs.forEach(n=>{ h+=`<tr><td style="font-weight:700">${esc(n)}</td><td style="${cell};font-weight:700">${N(remBy[n]||0)}</td><td style="${cell};font-weight:700">${N(newBy[n]||0)}</td></tr>`; });
   h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="${cell};font-weight:900">${N(c.remaining.length)}</td><td style="${cell};font-weight:900">${N(c.newly.length)}</td></tr></tbody></table></div>`;
   if(cmpPsr.size){
     const rs=c.remaining.filter(x=>cmpPsr.has(x.sc)), ns=c.newly.filter(x=>cmpPsr.has(x.sc));
     h+='<div class="st" style="margin-top:10px">Baaki barcodes — outlet code, naam, barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
-    if(!rs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Koi baaki barcode nahi</td></tr>';
+    if(!rs.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">No remaining barcodes</td></tr>';
     rs.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
     h+='</tbody></table></div>';
     h+='<div class="st" style="margin-top:10px">Nayi scan hue — outlet code, naam, barcode</div><div class="tw"><table class="dt"><thead><tr><th>Outlet Code</th><th>Outlet Name</th><th>Barcode</th></tr></thead><tbody>';
-    if(!ns.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">Koi nayi scan nahi</td></tr>';
+    if(!ns.length) h+='<tr><td colspan="3" style="text-align:center;color:var(--mid)">No new scans</td></tr>';
     ns.forEach(x=>{ h+=`<tr><td style="font-size:11px">${esc(x.oid)}</td><td style="font-size:11px">${esc(x.on)}</td><td style="font-size:11px">${esc(x.bc)}</td></tr>`; });
     h+='</tbody></table></div>';
   }
@@ -1106,7 +1114,7 @@ function r709PartBtns(id,kind,title,fname){
   return `<div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="cap-btn" onclick="captureEl('${id}','${title}','${fname}')"><span class="cap-ic">📤</span>Share</button><button class="cap-btn" onclick="printR709Part('${id}')"><span class="cap-ic">🖨️</span>Print</button><button class="cap-btn" onclick="exportR709Part('${kind}')"><span class="cap-ic">📥</span>Excel</button></div>`;
 }
 function printR709Part(id){
-  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  if(!R709){ showToast('Upload the R709 file first'); return; }
   const el=document.getElementById(id); if(!el) return;
   document.querySelectorAll('.pp-on').forEach(x=>x.classList.remove('pp-on'));
   el.classList.add('pp-on');
@@ -1118,7 +1126,7 @@ function printR709Part(id){
   window.print();
 }
 function exportR709Part(kind){
-  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  if(!R709){ showToast('Upload the R709 file first'); return; }
   const per=r709Period();
   const wb=XLSX.utils.book_new();
   if(kind==='total'){
@@ -1138,7 +1146,7 @@ function exportR709Part(kind){
   }
 }
 function exportR709(){
-  if(!R709){ showToast('Pehle R709 file upload karein'); return; }
+  if(!R709){ showToast('Upload the R709 file first'); return; }
   const per=r709Period();
   const sel=r709Psr.size?per.uniq.filter(x=>r709Psr.has(x.sc)):per.uniq;
   const by=r709ByPsr(per.uniq);
@@ -1179,7 +1187,7 @@ window.addEventListener('appinstalled',function(){
   deferredPrompt=null; const b=document.getElementById('installBtn'); if(b) b.style.display='none';
 });
 function installApp(){
-  if(!deferredPrompt){ alert('Browser ke menu se "Add to Home screen" ya "Install app" chunein'); return; }
+  if(!deferredPrompt){ alert('From the browser menu "Add to Home screen" or "Install app" choose'); return; }
   deferredPrompt.prompt();
   deferredPrompt.userChoice.then(function(){ deferredPrompt=null; });
 }
@@ -1209,14 +1217,14 @@ function doForgot(){
   const n2=document.getElementById('fgNew2').value;
   const m=document.getElementById('fgMsg');
   const say=(t,ok)=>{m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');};
-  if(id!==ADMIN_ID){ say('Ye option sirf admin ID ke liye hai',false); return; }
-  if(key!==getRecoveryKey()){ say('Recovery key galat hai',false); return; }
-  if(!n1){ say('Naya password likhein',false); return; }
-  if(n1!==n2){ say('Dono naye password same nahi hain',false); return; }
+  if(id!==ADMIN_ID){ say('This option is only for the admin ID',false); return; }
+  if(key!==getRecoveryKey()){ say('Wrong recovery key',false); return; }
+  if(!n1){ say('Enter a new password',false); return; }
+  if(n1!==n2){ say('The two new passwords do not match',false); return; }
   const users=loadUsers();
   users[ADMIN_ID].pass=n1; users[ADMIN_ID].fails=0; users[ADMIN_ID].lockUntil=0;
   saveUsers(users);
-  say('✅ Admin ka password reset ho gaya. Ab naye password se login karein',true);
+  say('✅ Admin password reset. Log in with the new password',true);
   setTimeout(closeForgot,1500);
 }
 
@@ -1236,19 +1244,19 @@ function sbAdminArgs(){ const me=currentUser(); return {a_id:me?me.id:'', a_pass
 async function doLoginSB(){
   const id=document.getElementById('lgId').value.trim(), pw=document.getElementById('lgPass').value;
   const err=document.getElementById('lgErr');
-  if(!id||!pw){ err.textContent='ID aur password dono likhein'; return; }
+  if(!id||!pw){ err.textContent='Enter both ID and password'; return; }
   try{
-    const res=await sbRpc('app_login',{p_id:id,p_pass:pw});
+    const res=await sbRpc('app_login_token',{p_id:id,p_pass:pw,p_exp:new Date(nextMidnight()).toISOString()});
     if(!res.ok){ err.textContent=res.msg; return; }
-    try{ localStorage.setItem('dar_session',JSON.stringify({id:res.id,role:res.role,name:res.name||'',exp:nextMidnight()})); }catch(e){}
+    try{ localStorage.setItem('dar_session',JSON.stringify({id:res.id,role:res.role,name:res.name||'',token:res.token,exp:nextMidnight()})); }catch(e){}
     SB_ADMIN_PASS = res.role==='admin' ? pw : '';
     err.textContent=''; document.getElementById('lgPass').value='';
-    enterApp(); scheduleMidnightLogout();
-  }catch(e){ err.textContent='Server se connect nahi ho saka. Internet check karein'; }
+    enterApp(); scheduleMidnightLogout(); syncDownAndRender();
+  }catch(e){ err.textContent='Could not reach the server. Check internet'; }
 }
 async function sbCall(fn,args,onDone){
-  try{ const res=await sbRpc(fn,args); onDone(res); }
-  catch(e){ adMsg('Server se connect nahi ho saka',false); }
+  try{ const res=await sbRpc(fn,args); if(res && res.msg==='Only the admin'){ SB_ADMIN_PASS=''; adMsg('Wrong admin password. Reopen the Admin panel and enter the correct password',false); return; } onDone(res); }
+  catch(e){ adMsg('Could not reach the server',false); }
 }
 function adCreateSB(){
   const id=document.getElementById('crId').value.trim(), name=document.getElementById('crName').value.trim(), pw=document.getElementById('crPass').value;
@@ -1268,7 +1276,7 @@ function admBlockSB(id,block){
   sbCall('app_set_blocked',Object.assign(sbAdminArgs(),{t_id:id,b:block}),function(res){ adMsg(res.msg,res.ok); renderUserList(); });
 }
 function admDeleteSB(id){
-  if(!confirm('ID '+id+' delete karein?')) return;
+  if(!confirm('ID '+id+' delete?')) return;
   sbCall('app_delete_user',Object.assign(sbAdminArgs(),{t_id:id}),function(res){ adMsg(res.msg,res.ok); renderUserList(); });
 }
 function renderUserListSB(){
@@ -1278,7 +1286,7 @@ function renderUserListSB(){
     box.innerHTML=(res.users||[]).map(u=>{
       const st=u.blocked?'Blocked':'Active';
       const acts=u.role==='admin'?'<span style="color:var(--mid)">Admin</span>':
-        `<button class="cap-btn" onclick="admBlockSB('${esc(u.id)}',${!u.blocked})">${u.blocked?'Active karein':'Block karein'}</button><button class="cap-btn" onclick="admDeleteSB('${esc(u.id)}')">Delete</button>`;
+        `<button class="cap-btn" onclick="admBlockSB('${esc(u.id)}',${!u.blocked})">${u.blocked?'Activate':'Block'}</button><button class="cap-btn" onclick="admDeleteSB('${esc(u.id)}')">Delete</button>`;
       return `<div class="u-row" style="flex-wrap:wrap;gap:6px"><span><strong>${esc(u.id)}</strong> — ${esc(u.name||'-')} (${st})</span><span style="display:flex;gap:6px;flex-wrap:wrap">${acts}</span></div>`;
     }).join('');
   });
@@ -1286,21 +1294,44 @@ function renderUserListSB(){
 function chgPwSB(){
   const me=currentUser(); const old=document.getElementById('cpOld').value, n1=document.getElementById('cpNew').value, n2=document.getElementById('cpNew2').value;
   const m=document.getElementById('cpMsg');
-  if(n1!==n2){ m.textContent='Naya password dono boxes mein same nahi hai'; m.className='ad-msg bad'; return; }
+  if(n1!==n2){ m.textContent='The two new passwords do not match'; m.className='ad-msg bad'; return; }
   sbRpc('app_change_password',{p_id:me.id,old_pass:old,new_pass:n1}).then(function(res){
     m.textContent=res.msg; m.className='ad-msg '+(res.ok?'ok':'bad');
     if(res.ok && me.role==='admin') SB_ADMIN_PASS=n1;
-  }).catch(function(){ m.textContent='Server se connect nahi ho saka'; m.className='ad-msg bad'; });
+  }).catch(function(){ m.textContent='Could not reach the server'; m.className='ad-msg bad'; });
 }
 function forgotSB(){
   const id=document.getElementById('fgId').value.trim(), key=document.getElementById('fgKey').value.trim(), n1=document.getElementById('fgNew').value, n2=document.getElementById('fgNew2').value;
   const m=document.getElementById('fgMsg');
-  if(id!=='1000'){ m.textContent='Ye option sirf admin ID ke liye hai'; m.className='ad-msg bad'; return; }
-  if(n1!==n2){ m.textContent='Dono naye password same nahi hain'; m.className='ad-msg bad'; return; }
+  if(id!=='1000'){ m.textContent='This option is only for the admin ID'; m.className='ad-msg bad'; return; }
+  if(n1!==n2){ m.textContent='The two new passwords do not match'; m.className='ad-msg bad'; return; }
   sbRpc('app_forgot_reset',{p_key:key,new_pass:n1}).then(function(res){
     m.textContent=res.msg; m.className='ad-msg '+(res.ok?'ok':'bad');
     if(res.ok){ setTimeout(closeForgot,1500); }
-  }).catch(function(){ m.textContent='Server se connect nahi ho saka'; m.className='ad-msg bad'; });
+  }).catch(function(){ m.textContent='Could not reach the server'; m.className='ad-msg bad'; });
+}
+
+// ═══════════════════ SHARED REPORT DATA (server) ═══════════════════
+function sbDataSet(g,obj){
+  const me=currentUser(); if(!sbOn()||!me||!me.token) return;
+  sbRpc('app_data_set',{p_token:me.token,p_key:g,p_value:obj}).catch(function(){ showToast('Not saved on the server. Check internet'); });
+}
+function sbDataDelete(g){
+  const me=currentUser(); if(!sbOn()||!me||!me.token) return Promise.resolve();
+  return sbRpc('app_data_delete',{p_token:me.token,p_key:g}).catch(function(){});
+}
+function syncDownAndRender(){
+  const me=currentUser(); if(!sbOn()||!me||!me.token) return;
+  sbRpc('app_data_all',{p_token:me.token}).then(function(res){
+    if(!res.ok) return;
+    ['kpi','booking','sale','pjp','r709','r709old'].forEach(function(k){
+      try{
+        if(res.data && res.data[k]!==undefined) localStorage.setItem('dar_'+k, JSON.stringify(res.data[k]));
+        else localStorage.removeItem('dar_'+k);
+      }catch(e){}
+    });
+    loadSavedData(); renderAll();
+  }).catch(function(){});
 }
 
 // ═══════════════════ LOGIN & USERS ═══════════════════
@@ -1329,7 +1360,7 @@ function scheduleMidnightLogout(){
 function logoutNow(auto){
   if(logoutTimer){ clearTimeout(logoutTimer); logoutTimer=null; }
   try{ localStorage.removeItem('dar_session'); }catch(e){}
-  if(auto) showToast('Raat 12 baje auto logout ho gaya. Dobara login karein');
+  if(auto) showToast('Logged out automatically at midnight. Please log in again');
   const ls=document.getElementById('loginScreen');
   if(ls){ ls.classList.remove('hide'); ls.style.display=''; }
   const top=document.getElementById('hdrAcct'); if(top) top.innerHTML='';
@@ -1343,16 +1374,16 @@ function doLogin(){
   const id=document.getElementById('lgId').value.trim();
   const pw=document.getElementById('lgPass').value;
   const err=document.getElementById('lgErr');
-  if(!id||!pw){err.textContent='ID aur password dono likhein';return;}
+  if(!id||!pw){err.textContent='Enter both ID and password';return;}
   const users=loadUsers(); const u=users[id];
-  if(!u){err.textContent='Wrong ID. Ye ID maujood nahi hai';return;}
-  if(u.blocked){err.textContent='Ye ID block hai. Admin se baat karein';return;}
-  if(u.lockUntil && u.lockUntil>Date.now()){err.textContent='Is ID par 48 ghante ka lock hai. 🔑 Forgot Password se turant unlock karein';return;}
+  if(!u){err.textContent='Wrong ID. This ID does not exist';return;}
+  if(u.blocked){err.textContent='This ID is blocked. Contact the admin';return;}
+  if(u.lockUntil && u.lockUntil>Date.now()){err.textContent='This ID is locked for 48 hours. Unlock now with 🔑 Forgot Password';return;}
   if(u.pass!==pw){
     u.fails=(u.fails||0)+1;
     if(u.fails>=5){
       u.lockUntil=Date.now()+48*60*60*1000; u.fails=0;
-      err.textContent='Wrong password. Is ID par 48 ghante ka lock laga hai';
+      err.textContent='Wrong password. This ID is locked for 48 hours';
     } else {
       err.textContent='Wrong password';
     }
@@ -1387,10 +1418,11 @@ function doLogout(){
   closeAdmin();
 }
 function openAdmin(){
-  if(sbOn() && !SB_ADMIN_PASS){ SB_ADMIN_PASS=prompt('Admin password dobara likhein') || ''; if(!SB_ADMIN_PASS) return; }
   const me=currentUser();
-  if(!me||me.role!=='admin'){alert('Sirf admin ye kar sakta hai');return;}
+  if(!me||me.role!=='admin'){alert('Only the admin can do this');return;}
   document.getElementById('adminModal').classList.add('show');
+  if(sbOn()){ SB_ADMIN_PASS=''; document.getElementById('adGate').style.display='block'; document.getElementById('adBody').style.display='none'; document.getElementById('adGatePass').value=''; document.getElementById('adGateMsg').textContent=''; return; }
+  document.getElementById('adGate').style.display='none'; document.getElementById('adBody').style.display='block';
   adShow('create');
   renderUserList();
 }
@@ -1420,11 +1452,11 @@ function doChgPw(){
   const users=loadUsers();
   const u=users[me.id];
   const say=(t,ok)=>{m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');};
-  if(!u){say('ID nahi mili',false);return;}
-  if(old!==u.pass){say('Purana password galat hai',false);return;}
-  if(!n1){say('Naya password likhein',false);return;}
-  if(n1!==n2){say('Naya password dono boxes mein same nahi hai',false);return;}
-  if(n1===old){say('Naya password purane se alag rakhein',false);return;}
+  if(!u){say('ID not found',false);return;}
+  if(old!==u.pass){say('Old password is wrong',false);return;}
+  if(!n1){say('Enter a new password',false);return;}
+  if(n1!==n2){say('The two new passwords do not match',false);return;}
+  if(n1===old){say('Use a password different from the old one',false);return;}
   u.pass=n1; saveUsers(users);
   ['cpOld','cpNew','cpNew2'].forEach(id=>document.getElementById(id).value='');
   say('✅ Password badal gaya',true);
@@ -1443,7 +1475,7 @@ function renderUserList(){
     const u=users[id]; const isAdmin=u.role==='admin';
     const st=u.blocked?'Blocked':((u.lockUntil&&u.lockUntil>Date.now())?'Locked 48h':'Active');
     const acts=isAdmin?'<span style="color:var(--mid)">Admin</span>':
-      `<button class="cap-btn" onclick="admBlock('${esc(id)}')">${u.blocked?'Active karein':'Block karein'}</button><button class="cap-btn" onclick="admDelete('${esc(id)}')">Delete</button>`;
+      `<button class="cap-btn" onclick="admBlock('${esc(id)}')">${u.blocked?'Activate':'Block'}</button><button class="cap-btn" onclick="admDelete('${esc(id)}')">Delete</button>`;
     return `<div class="u-row" style="flex-wrap:wrap;gap:6px"><span><strong>${esc(id)}</strong> — ${esc(u.name||'-')} (${st})</span><span style="display:flex;gap:6px;flex-wrap:wrap">${acts}</span></div>`;
   }).join('');
 }
@@ -1453,7 +1485,7 @@ function admBlock(id){
   const users=loadUsers(); const u=users[id];
   if(!u||u.role==='admin') return;
   u.blocked=!u.blocked; saveUsers(users);
-  adMsg((u.blocked?'ID block ho gayi: ':'ID active ho gayi: ')+id,true);
+  adMsg((u.blocked?'ID blocked: ':'ID activated: ')+id,true);
   renderUserList();
 }
 function admDelete(id){
@@ -1461,18 +1493,31 @@ function admDelete(id){
   const me=currentUser(); if(!me||me.role!=='admin') return;
   const users=loadUsers(); const u=users[id];
   if(!u||u.role==='admin') return;
-  if(!confirm('ID '+id+' ('+(u.name||'')+') delete karein?')) return;
+  if(!confirm('ID '+id+' ('+(u.name||'')+') delete?')) return;
   delete users[id]; saveUsers(users);
-  adMsg('ID '+id+' delete ho gayi',true);
+  adMsg('ID '+id+' deleted',true);
   renderUserList();
 }
 function adSetRecovery(){
-  const me=currentUser(); if(!me||me.role!=='admin'){ adMsg('Sirf admin',false); return; }
+  const me=currentUser(); if(!me||me.role!=='admin'){ adMsg('Only the admin',false); return; }
   const k=document.getElementById('rkNew').value.trim();
-  if(k.length<6){ adMsg('Recovery key kam se kam 6 characters ki ho',false); return; }
+  if(k.length<6){ adMsg('Recovery key must be at least 6 characters',false); return; }
   setRecoveryKey(k);
   document.getElementById('rkNew').value='';
-  adMsg('✅ Recovery key save ho gayi',true);
+  adMsg('✅ Recovery key saved',true);
+}
+function adVerify(){
+  const me=currentUser(); const pass=document.getElementById('adGatePass').value;
+  const gm=document.getElementById('adGateMsg');
+  if(!me){ gm.textContent='Please log in again'; return; }
+  if(!pass){ gm.textContent='Enter the admin password'; return; }
+  sbRpc('app_list_users',{a_id:me.id,a_pass:pass}).then(function(res){
+    if(!res.ok){ gm.textContent='Wrong password'; return; }
+    SB_ADMIN_PASS=pass;
+    document.getElementById('adGate').style.display='none';
+    document.getElementById('adBody').style.display='block';
+    adShow('create'); renderUserList();
+  }).catch(function(){ gm.textContent='Could not reach the server. Check internet'; });
 }
 function adMsg(t,ok){const m=document.getElementById('adMsg'); m.textContent=t; m.className='ad-msg '+(ok?'ok':'bad');}
 function nextUserId(users){
@@ -1482,32 +1527,32 @@ function nextUserId(users){
 }
 function adCreate(){
   if(sbOn()){ adCreateSB(); return; }
-  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
+  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Only the admin',false);return;}
   let id=document.getElementById('crId').value.trim();
   const name=document.getElementById('crName').value.trim();
   const pw=document.getElementById('crPass').value;
   const users=loadUsers();
-  if(!name){adMsg('Naam likhein',false);return;}
-  if(!pw){adMsg('Password likhein',false);return;}
+  if(!name){adMsg('Enter name',false);return;}
+  if(!pw){adMsg('Enter password',false);return;}
   if(!id){ id=nextUserId(users); }
-  if(!/^\d+$/.test(id)){adMsg('ID sirf numbers mein likhein (jaise 1000) ya khaali chhodein',false);return;}
-  if(users[id]){adMsg('Ye ID pehle se bani hui hai',false);return;}
+  if(!/^\d+$/.test(id)){adMsg('ID must be numbers only (e.g. 1000) or left blank',false);return;}
+  if(users[id]){adMsg('This ID already exists',false);return;}
   users[id]={pass:pw,role:'user',name:name}; saveUsers(users);
   document.getElementById('crId').value=''; document.getElementById('crName').value=''; document.getElementById('crPass').value='';
-  adMsg('✅ ID '+id+' ('+name+') ban gayi',true);
+  adMsg('✅ ID '+id+' ('+name+') created',true);
   renderUserList();
 }
 function adReset(){
   if(sbOn()){ adResetSB(); return; }
-  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Sirf admin',false);return;}
+  const me=currentUser(); if(!me||me.role!=='admin'){adMsg('Only the admin',false);return;}
   const id=document.getElementById('rsId').value.trim();
   const pw=document.getElementById('rsPass').value;
-  if(!pw){adMsg('Naya password likhein',false);return;}
+  if(!pw){adMsg('Enter a new password',false);return;}
   const users=loadUsers();
-  if(!users[id]){adMsg('Ye ID nahi mili',false);return;}
+  if(!users[id]){adMsg('Ye ID not found',false);return;}
   users[id].pass=pw; users[id].fails=0; users[id].lockUntil=0; saveUsers(users);
   document.getElementById('rsId').value=''; document.getElementById('rsPass').value='';
-  adMsg('✅ ID '+id+' ka password reset ho gaya',true);
+  adMsg('✅ ID '+id+' password has been reset',true);
   renderUserList();
 }
 
@@ -1565,7 +1610,7 @@ function openShare(){document.getElementById('shareOverlay').classList.add('show
 function closeShare(e){if(!e||e.target===document.getElementById('shareOverlay'))document.getElementById('shareOverlay').classList.remove('show')}
 function shareAction(type){
   document.getElementById('shareOverlay').classList.remove('show');
-  const msgs={screenshot:'📸 Screenshot lein aur share karein!',whatsapp:'💬 WhatsApp share ke liye link copy karein',link:'🔗 Link copy ho gaya!',pdf:'📄 Print/PDF ke liye Ctrl+P (ya browser menu) use karein',email:'📧 Email share karein',download:'💾 File download ho rahi hai',sms:'📱 SMS send karein',copy:'📋 Report text copy ho gaya!'};
+  const msgs={screenshot:'📸 Take a screenshot and share!',whatsapp:'💬 Copy the link to share on WhatsApp',link:'🔗 Link copied!',pdf:'📄 For Print/PDF use Ctrl+P (or the browser menu)',email:'📧 Share by email',download:'💾 Downloading file',sms:'📱 Send SMS',copy:'📋 Report text copied!'};
   if(type==='link'){try{navigator.clipboard.writeText(window.location.href)}catch(e){}}
   if(type==='copy'){const txt=genShareText();try{navigator.clipboard.writeText(txt)}catch(e){}}
   if(type==='whatsapp'){const txt=encodeURIComponent(genShareText());window.open('https://wa.me/?text='+txt,'_blank')}
@@ -1769,7 +1814,7 @@ function aggPjp(sg){
   rows.forEach(r=>{
     const id=String(r[idCol]==null?'':r[idCol]).replace(/\.0+$/,'').trim();
     if(!id) return;
-    const rn=(String(r[routeCol]==null?'':r[routeCol]).trim()||'Route nahi');
+    const rn=(String(r[routeCol]==null?'':r[routeCol]).trim()||'No route');
     const key=rn+'#'+id;
     const o=outlets[key]||(outlets[key]={route:rn,sdm:pjpSdmName(r[sdmCol]),yes:false});
     if(!o.sdm) o.sdm=pjpSdmName(r[sdmCol]);
@@ -1812,15 +1857,15 @@ function renderPjp(){
     const colHead=useActive?'Active Outlets':'Total Outlets';
     let h=`<div class="st" style="margin-top:12px;color:${color}">${name} — Routes</div>`;
     h+=`<div class="tw"><table class="dt"><thead><tr><th>Route</th><th style="text-align:center">${colHead}</th></tr></thead><tbody>`;
-    if(!rs.length) h+=`<tr><td colspan="2" style="text-align:center;color:var(--mid)">Is sales officer ka route data nahi</td></tr>`;
+    if(!rs.length) h+=`<tr><td colspan="2" style="text-align:center;color:var(--mid)">No route data for this sales officer</td></tr>`;
     rs.forEach(r=>{
       const v=useActive?r.yes:r.total;
       h+=`<tr><td style="font-weight:700;font-size:11px">${esc(r.route)}</td><td style="${cell};font-weight:700;color:#000">${N(v)}</td></tr>`;
     });
     h+=`<tr class="total-row"><td style="font-weight:800">Total</td><td style="text-align:center;font-weight:900">${N(useActive?rs.reduce((x,r)=>x+r.yes,0):rs.reduce((x,r)=>x+r.total,0))}</td></tr></tbody></table></div>`;
     h+=`<div style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.7">
-      <div>${name} ke total outlets: ${N(o.total)}</div>
-      <div>${name} ke active outlets: ${N(o.yes)}</div></div>`;
+      <div>${name} total outlets: ${N(o.total)}</div>
+      <div>${name} active outlets: ${N(o.yes)}</div></div>`;
     return h;
   };
   let out=block('Aqeel Ahmed','var(--blue)',true,true)+block('Muhammad Hassan','var(--green)',false,false);
@@ -1927,7 +1972,7 @@ function renderRoutePivot(){
   const filtered=idsBySDM(orderedIds(routePacks),routeSDMFilter);
   const single=(curRoute!=='all'&&filtered.includes(curRoute));
   const toShow=single?[curRoute]:filtered;
-  if(!toShow.length){wrap.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">Koi data nahi — R331 file upload karein</div>';return;}
+  if(!toShow.length){wrap.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">No data — upload the R331 file</div>';return;}
   const pt={};
   toShow.forEach(id=>Object.entries(routePacks[id].packs).forEach(([pk,v])=>{if(v>0)pt[pk]=(pt[pk]||0)+v;}));
   const allPacks=Object.keys(pt).sort((a,b)=>pt[b]-pt[a]);
@@ -1977,11 +2022,11 @@ function renderPack(){
   if(!UP.booking){['packChecks','brandChecks','selSaleTbl','packTbl','brandTbl','packRouteTbl'].forEach(id=>{document.getElementById(id).innerHTML='';});document.getElementById('brandNote').textContent='';return;}
   const {ids,prods,packs,brands}=pwData();
   const box=(kind,val,on)=>`<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${esc(val)}" onclick="pwToggle(this)"><div class="ck-box">${on?'✓':''}</div>${esc(val)}</label>`;
-  document.getElementById('packChecks').innerHTML=packs.map(pk=>box('pack',pk,packSel.has(pk))).join('')||'<div class="up-txt">Koi pack data nahi — R331 file upload karein</div>';
-  document.getElementById('brandChecks').innerHTML=brands.map(b=>box('brand',b,brandSel.has(b))).join('')||'<div class="up-txt">Brand data nahi — R331 file upload karein</div>';
+  document.getElementById('packChecks').innerHTML=packs.map(pk=>box('pack',pk,packSel.has(pk))).join('')||'<div class="up-txt">No pack data — upload the R331 file</div>';
+  document.getElementById('brandChecks').innerHTML=brands.map(b=>box('brand',b,brandSel.has(b))).join('')||'<div class="up-txt">No brand data — upload the R331 file</div>';
   lastPacks=packs; lastBrands=brands;
   const prodBox=p=>{ const on=prodSel.has(p.id); return `<label class="ck-label${on?' checked':''}" data-kind="product" data-val="${esc(p.id)}" onclick="pwToggle(this)" style="font-size:11px;line-height:1.2;text-align:left;padding:6px 8px"><div class="ck-box">${on?'✓':''}</div><span>${esc(packLabel(p.pack))}<br>${esc(p.brand)}</span></label>`; };
-  document.getElementById('prodChecks').innerHTML=prods.map(prodBox).join('')||'<div class="up-txt">Product data nahi — R331 file upload karein</div>';
+  document.getElementById('prodChecks').innerHTML=prods.map(prodBox).join('')||'<div class="up-txt">No product data — upload the R331 file</div>';
   const prodOrder=prods.filter(p=>prodSel.has(p.id));
 
   // Every selected item is shown on its own: brand = that brand's total, pack = that pack's total (all brands)
@@ -1998,7 +2043,7 @@ function renderPack(){
   // 1. Selected Sale: brands, then packs, then Total Sale
   let sh='<thead><tr><th>Brand / Pack</th><th style="text-align:center">Sale (Cases)</th></tr></thead><tbody>';
   if(!hasSel){
-    sh+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Upar se brand ya pack check karein</td></tr>';
+    sh+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Check a brand or pack above</td></tr>';
   } else {
     bOrder.forEach(b=>{sh+=rowH(b,bTot(b),true);});
     pOrder.forEach(pk=>{sh+=rowH(packLabel(pk),pTot(pk),false);});
@@ -2018,7 +2063,7 @@ function renderPack(){
 
   // 3. Brand table: selected brands, or all brands when none is checked
   const showBrands=bOrder;
-  document.getElementById('brandNote').textContent=bOrder.length?'Selected brands':'Sab brands ki booking';
+  document.getElementById('brandNote').textContent=bOrder.length?'Selected brands':'All brands booking';
   h='<thead><tr><th>Brand</th><th style="text-align:center">Booking (Cases)</th></tr></thead><tbody>';
   showBrands.forEach(b=>{h+=rowH(b,bTot(b),false);});
   const showBrandSum=showBrands.reduce((a,b)=>a+bTot(b),0);
@@ -2028,7 +2073,7 @@ function renderPack(){
 
   // 4. Route table: selected brands first, then selected packs; one column each
   const el=document.getElementById('packRouteTbl');
-  if(!ids.length){el.innerHTML='<tbody><tr><td style="text-align:center;color:var(--mid)">Koi data nahi</td></tr></tbody>';return;}
+  if(!ids.length){el.innerHTML='<tbody><tr><td style="text-align:center;color:var(--mid)">No data</td></tr></tbody>';return;}
   const cols=[...bOrder.map(b=>({kind:'brand',key:b,label:b})),...pOrder.map(pk=>({kind:'pack',key:pk,label:packLabel(pk)})),...prodOrder.map(p=>({kind:'product',key:p.id,label:esc(packLabel(p.pack))+'<br>'+esc(p.brand)}))];
   const cellVal=(c,rid)=>prods.filter(p=>c.kind==='brand'?p.brand===c.key:(c.kind==='pack'?p.pack===c.key:p.id===c.key)).reduce((a,p)=>a+(p.vals[rid]||0),0);
   const rowTot=rid=>prods.reduce((a,p)=>a+(p.vals[rid]||0),0);
@@ -2100,16 +2145,16 @@ function renderNewFormat(){
   if(!UP.booking){w.innerHTML='';return;}
   const prods=productsForRoutes(routeIdsForReport());
   nfLast=prods;
-  if(!prods.length){w.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">Koi data nahi — R331 file upload karein</div>';return;}
+  if(!prods.length){w.innerHTML='<div class="up-txt" style="padding:16px;text-align:center">No data — upload the R331 file</div>';return;}
   const sel=prods.filter(p=>!nfOff.has(p.id));
   const selTotal=sel.reduce((a,p)=>a+prodTot(p),0), allTotal=prods.reduce((a,p)=>a+prodTot(p),0);
   const boxes=prods.map(p=>{const off=nfOff.has(p.id);
     return `<label class="ck-label${off?'':' checked'}" data-id="${esc(p.id)}" onclick="nfToggle(this)"><div class="ck-box">${off?'':'✓'}</div>${esc(p.brand)} — ${esc(p.pack)}</label>`;}).join('');
   let h=`<div class="st">🆕 New Format — Product Booking</div>
-    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="cap-btn" onclick="nfAll(true)">✅ Sab Select</button><button class="cap-btn" onclick="nfAll(false)">✖ Sab Clear</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="cap-btn" onclick="nfAll(true)">✅ Select All</button><button class="cap-btn" onclick="nfAll(false)">✖ Clear All</button></div>
     <div class="ck-group">${boxes}</div>
     <div class="tw" style="margin-top:10px"><table class="dt"><thead><tr><th>Brand — Pack</th><th style="text-align:center">Booking (Cases)</th></tr></thead><tbody>`;
-  if(!sel.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">Koi product select nahi kiya</td></tr>';
+  if(!sel.length) h+='<tr><td colspan="2" style="text-align:center;color:var(--mid)">No product selected</td></tr>';
   sel.forEach(p=>{h+=`<tr><td style="font-weight:700">${esc(p.brand)} — ${esc(p.pack)}</td><td style="text-align:center;font-weight:700;color:#000">${N(prodTot(p))}</td></tr>`;});
   h+=`<tr class="total-row"><td style="font-weight:800">Selected Total</td><td style="text-align:center;font-weight:800">${N(selTotal)}</td></tr>`;
   h+=`<tr class="total-row"><td style="font-weight:800">Total Booking (All Products)</td><td style="text-align:center;font-weight:800">${N(allTotal)}</td></tr></tbody></table></div>`;
@@ -2140,16 +2185,16 @@ function renderSaleReport(){
   const box=(kind,val)=>{const on=(kind==='brand'?srBrandsSel:srPacksSel).has(val);
     return `<label class="ck-label${on?' checked':''}" data-kind="${kind}" data-val="${esc(val)}" onclick="srToggle(this)"><div class="ck-box">${on?'✓':''}</div>${esc(val)}</label>`;};
   let h=`<div class="st">📑 Sale Report</div>
-    <div class="st" style="font-size:12px;margin-top:8px">Pack check karein</div>
+    <div class="st" style="font-size:12px;margin-top:8px">Check packs</div>
     <div class="ck-group">${packs.map(pk=>box('pack',pk)).join('')}</div>
-    <div class="st" style="font-size:12px;margin-top:10px">Brand check karein</div>
+    <div class="st" style="font-size:12px;margin-top:10px">Check brands</div>
     <div class="ck-group">${brands.map(b=>box('brand',b)).join('')}</div>`;
   if(srPacksSel.size===0 && srBrandsSel.size===0){
-    w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Pack ya brand check karein, sale yahan aayegi.</div>';
+    w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Check a pack or brand, the sale will appear here.</div>';
     return;
   }
   const cols=prods.filter(p=>(srBrandsSel.size===0||srBrandsSel.has(p.brand))&&(srPacksSel.size===0||srPacksSel.has(p.pack)));
-  if(!cols.length){w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">Is combination mein koi product nahi hai.</div>';return;}
+  if(!cols.length){w.innerHTML=h+'<div class="up-txt" style="padding:14px;text-align:center;color:var(--mid)">No product in this combination.</div>';return;}
   const cell='padding:7px 9px;text-align:center;font-size:12px';
   h+=`<div class="st" style="margin-top:12px">📊 Sale — Route Wise</div><div style="overflow-x:auto"><table style="min-width:520px"><thead><tr>
     <th style="${cell};text-align:left;font-weight:700">Route / PJP</th><th style="${cell};font-weight:700">PSR</th>
@@ -2373,8 +2418,8 @@ function setPeriod(g,p){
 
 // ── save (small summaries only — works even for very big R333 files) ──
 function saveGroup(g,obj){
-  try{obj.ts=Date.now();localStorage.setItem('dar_'+g,JSON.stringify(obj));updateHeaderDate();return true;}
-  catch(e){showToast('⚠️ Save nahi ho saka — app band karne par data chala jayega');return false;}
+  try{obj.ts=Date.now();localStorage.setItem('dar_'+g,JSON.stringify(obj));sbDataSet(g,obj);updateHeaderDate();return true;}
+  catch(e){showToast('⚠️ Could not save — data will be lost when the app closes');return false;}
 }
 function updateHeaderDate(){
   const el=document.getElementById('hDate'); if(!el) return;
@@ -2402,19 +2447,19 @@ function refreshRemoveButtons(){
   });
 }
 function removeUpload(g){
-  if(!confirm('Ye uploaded file remove karein?')) return;
+  if(!confirm('Remove this uploaded file?')) return;
   try{ localStorage.removeItem('dar_'+g); }catch(e){}
   UP[g]=false;
   Object.keys(FN_GROUPS).forEach(id=>{ if(FN_GROUPS[id]===g){ const el=document.getElementById(id); if(el) el.textContent=''; } });
-  showToast('File remove ho gayi');
-  location.reload();
+  showToast('File removed');
+  sbDataDelete(g).then(function(){ location.reload(); });
 }
 function renderAll(){updateHeaderDate();refreshRemoveButtons();renderPjp();renderR709();renderHome();renderKPI();renderBooking();renderSale();renderCompare();renderRoutePivot();renderPack();}
 
 function processFile(f,type){
   const g=GROUP[type];
   const el0=document.getElementById(fnMap[type]);
-  if(el0){el0.textContent='⏳ '+f.name+' parse ho rahi hai...';el0.style.display='block';}
+  if(el0){el0.textContent='⏳ '+f.name+'  parsing...';el0.style.display='block';}
   const fail=txt=>{if(el0){el0.textContent='❌ '+txt;el0.style.display='block';}showToast('❌ '+txt);};
   const reader=new FileReader();
   reader.onload=function(e){
@@ -2422,43 +2467,43 @@ function processFile(f,type){
       const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
       const wsx=wb.Sheets[wb.SheetNames[0]];
       const sg=(g==='kpi')?kpiGrid(wsx):sheetGrid(wsx);
-      if(!sg.data.length){fail('File mein data nahi mila');return;}
+      if(!sg.data.length){fail('No data found in the file');return;}
       const stamp=new Date().toLocaleString('en-GB');
       let msg='';
       if(g==='kpi'){
         const rows=gridToObjects(sg),list=parseKPIRows(rows);
-        if(!list.length){fail('Ye KPI file nahi lag rahi ("PJP Name" column nahi mila)');return;}
+        if(!list.length){fail('This KPI file does not match ("PJP Name" column not found)');return;}
         const period=periodOf(sg.meta);
         applyKPI(list);setPeriod('kpi',period);
         saveGroup('kpi',{v:3,fileName:f.name,uploadTime:stamp,period:period,rows:rows});
         msg='🎯 KPI updated — '+list.length+' routes';
       }else if(g==='booking'){
         const a=aggBooking(sg);
-        if(!a||!Object.keys(a).length){fail('Ye R331 file nahi lag rahi (PJP_LABEL / SDO_PACKAGE_LABEL / SDO_CASES nahi mile)');return;}
+        if(!a||!Object.keys(a).length){fail('This R331 file does not match (PJP_LABEL / SDO_PACKAGE_LABEL / SDO_CASES not found)');return;}
         applyBooking(a);
         saveGroup('booking',{v:3,fileName:f.name,uploadTime:stamp,agg:a});
         msg='📋 R331 updated — '+Object.keys(a).length+' routes';
       }else if(g==='r709old'){
         const a=aggR709(sg);
-        if(!a){fail('Ye R709 file nahi lag rahi (BarCode / Created On / Scanned By column nahi mile)');return;}
+        if(!a){fail('This R709 file does not match (BarCode / Created On / Scanned By columns not found)');return;}
         applyR709Old(a); UP.r709old=true; renderR709Cmp();
         saveGroup('r709old',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
         msg='🕘 R709 purani file — '+N(a.unique)+' unique';
       }else if(g==='r709'){
         const a=aggR709(sg);
-        if(!a){fail('Ye R709 file nahi lag rahi (BarCode / Created On / Scanned By column nahi mile)');return;}
+        if(!a){fail('This R709 file does not match (BarCode / Created On / Scanned By columns not found)');return;}
         applyR709(a); UP.r709=true; renderR709();
         saveGroup('r709',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
         msg='📱 R709 updated — '+N(a.unique)+' unique barcodes ('+N(a.dup)+' duplicates removed)';
       }else if(g==='pjp'){
         const a=aggPjp(sg);
-        if(!a){fail('Ye R369 (All PJP) file nahi lag rahi (Sales officer / SDM column nahi mila)');return;}
+        if(!a){fail('This R369 (All PJP) file does not match (Sales officer / SDM column not found)');return;}
         applyPjp(a); UP.pjp=true; renderPjp();
         saveGroup('pjp',{v:2,fileName:f.name,uploadTime:stamp,agg:a});
         msg='🗂️ R369 updated — '+N(a.total)+' outlets ('+N(a.yes)+' active, '+N(a.no)+' non active)';
       }else{
         const a=aggSale(sg);
-        if(!a||!Object.keys(a).length){fail('Ye R333 file nahi lag rahi (PJP_Name / Sales_Raw Cases / INVOICE_NUMBER nahi mile)');return;}
+        if(!a||!Object.keys(a).length){fail('This R333 file does not match (PJP_Name / Sales_Raw Cases / INVOICE_NUMBER not found)');return;}
         const period=periodOf(sg.meta);
         applySale(a);setPeriod('sale',period);
         saveGroup('sale',{v:3,fileName:f.name,uploadTime:stamp,period:period,agg:a});
@@ -2553,7 +2598,7 @@ renderAll();
         <button class="cap-act secondary" onclick="closeCap()">✕ Close</button>
       </div>
     </div>
-    <div class="cap-preview" id="capPreview"><div class="cap-loading">🔄 Image ban rahi hai...</div></div>
+    <div class="cap-preview" id="capPreview"><div class="cap-loading">🔄 Creating image...</div></div>
   </div>
 </div>
 
@@ -2564,10 +2609,10 @@ function captureEl(elId, title, fname){
   capImgName=fname||'dar-report';
   document.getElementById('capTitle').textContent='📸 '+title;
   const pv=document.getElementById('capPreview');
-  pv.innerHTML='<div class="cap-loading">🔄 Image ban rahi hai...</div>';
+  pv.innerHTML='<div class="cap-loading">🔄 Creating image...</div>';
   document.getElementById('capOverlay').classList.add('show');
   const src=document.getElementById(elId);
-  if(!src){pv.innerHTML='<div class="cap-loading">❌ Element nahi mila</div>';return;}
+  if(!src){pv.innerHTML='<div class="cap-loading">❌ Element not found</div>';return;}
   // Build an off-screen copy of the WHOLE structure: no scroll clipping, no controls
   const holder=document.createElement('div');
   holder.style.cssText='position:fixed;left:-20000px;top:0;background:#ffffff;padding:14px;width:max-content;';
@@ -2605,7 +2650,7 @@ function captureEl(elId, title, fname){
     pv.innerHTML=''; pv.appendChild(img);
   }).catch(()=>{
     holder.remove();
-    pv.innerHTML='<div class="cap-loading">❌ Error — Browser mein screenshot lein</div>';
+    pv.innerHTML='<div class="cap-loading">❌ Error — take a screenshot in the browser</div>';
   });
 }
 
@@ -2615,7 +2660,7 @@ function downloadCap(){
   a.href=capImgData;
   a.download=capImgName+'.png';
   a.click();
-  showToast('💾 Image download ho gayi!');
+  showToast('💾 Image downloaded!');
 }
 
 async function shareCap(){
@@ -2628,7 +2673,7 @@ async function shareCap(){
       await navigator.share({files:[file],title:capImgName});
     } else {
       downloadCap();
-      showToast('📤 Share ke liye download karein');
+      showToast('📤 Download to share');
     }
   }catch(e){downloadCap();}
 }
@@ -2638,10 +2683,10 @@ async function copyCap(){
   try{
     const blob=await (await fetch(capImgData)).blob();
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-    showToast('📋 Image copy ho gayi!');
+    showToast('📋 Image copied!');
   }catch(e){
     downloadCap();
-    showToast('📋 Copy support nahi — image download ho gayi');
+    showToast('📋 Copy not supported — image downloaded');
   }
 }
 
